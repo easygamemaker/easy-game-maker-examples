@@ -83,6 +83,14 @@ const things = (top, bottom, palette) => ({
 });
 
 export const JOBS = {
+  'store-cover': {
+    aspect_ratio: '4:3', resolution: '2K', refs: ['cover', 'akemi-cut'],
+    prompt: `${STYLE} Cover illustration of a video game. Use the attached pictures only as the reference of the woman, the city and the ink style: same face, half mask, hair, outfit, scarf, sword and colours. She lunges towards the viewer's right across a wet tiled rooftop at night, low and fast, her short straight sword drawn and held in one hand in the middle of a cut, the long torn crimson scarf streaming behind her in two tails, a huge pale moon exactly behind her, rain, red paper lanterns, dark teal city with a few lit windows. She is whole, large and exactly in the centre of the picture, between the middle and the lower part. The upper third is only calm dark sky, empty, for a title. Nothing important near the left and right edges. One sword only, correct hands. No text, no letters, no logo, no blood, no frame.`,
+  },
+  'store-icon': {
+    aspect_ratio: '1:1', resolution: '1K', refs: ['cover'],
+    prompt: `${STYLE} App icon of a video game. Use the attached picture only as the reference of the woman and the ink style: same face, half mask, hair, scarf and colours. Close portrait of her head and shoulders in three quarter view facing right, sharp brown eyes looking at the viewer, crimson scarf wrapped high on the neck with one torn tail flying to the left, a big pale moon filling the background behind her head, dark teal night. Very simple, strong contrast, readable when tiny. Full bleed square picture, no rounded corners, no border, no text, no letters.`,
+  },
   market: backdrop('A covered night street market in a dense Japanese-Brazilian neighbourhood of a near-future South American metropolis, closed for the night: rows of stalls with striped awnings, hanging cloth banners, stacked baskets and steaming pots far away, strings of round red paper lanterns, old two-storey shop fronts with wooden shutters, a big wooden gate in the distance, wet haze. Palette: deep plum and indigo, accents of crimson, amber and a little jade green.'),
   subway: backdrop('Inside an old underground metro station at night: a long tiled wall with a wide band of colour, arched vaults, round columns, a stopped silver train with dark windows, a black tunnel mouth, hanging cables and pipes, cold fluorescent tubes far away. Palette: dark petrol green and slate, accents of cold white and signal yellow.'),
   tower: backdrop('Inside a high floor of a cold corporate tower at night: huge floor-to-ceiling windows between thin steel columns, the rainy city far below with small lit windows and teal fog, dark meeting rooms behind glass, one long low sculpture made of simple shapes, polished dark stone. Palette: near-black navy and steel blue, accents of crimson and pale cyan.'),

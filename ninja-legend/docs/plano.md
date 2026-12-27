@@ -132,8 +132,8 @@ O primeiro protótipo travava no guarda: o corpo só andava a cada 6 quadros e t
 - **Carga:** os desenhos (cerca de 6 MB) só carregam na última sala de cada fase, em segundo plano. Se ainda não chegaram, fica o golpe final comum.
 - **Onde está:** `src/view/blowPlan.ts` (tempos, câmera e trajetos, com testes), `src/view/LastBlow.ts` e `src/view/Falls.ts` (imagem), `tools/build-falls.mjs` (recorte).
 - **Verificação:** `tools/finale.mjs` filma 16 casos (cada inimigo dos dois lados, subindo, caindo e bala rebatida). `tools/finale-rules.mjs` mede 60 quadros por segundo nas 5 fases e confere pausa, recomeço e opções. As 34 rotas continuam vencendo.
-- **Falta medir:** memória e velocidade em um celular de verdade, na etapa 7.
-- Gasto acumulado: US$ 18,30 em imagens e movimento (dois golpes a mais da Akemi, US$ 1,64, além do previsto), e cerca de 9.260 créditos de áudio.
+- **Celular:** toque carrega folhas com metade do tamanho (`last-*-small.webp`), que ocupam um quarto da memória. Medido em celular emulado no Chrome. Falta conferir em um aparelho de verdade e no Safari.
+- Gasto acumulado: US$ 18,60 em imagens e movimento (dois golpes a mais da Akemi, US$ 1,64, além do previsto, e US$ 0,30 da capa e do ícone da loja), e cerca de 9.260 créditos de áudio.
 
 ### Regras centrais
 
@@ -272,6 +272,13 @@ A pausa da etapa 3 custa até US$ 2. Ela evita gastar o resto numa direção de 
 - Pacote gerado com `egm build desktop` e verificado sob a política de segurança do portal Play.
 - Conferência visual das animações quadro a quadro.
 - Meta de pacote: até 40 MB.
+
+### Página da loja
+
+- As imagens ficam em `store/` e são citadas em `egm.publish.json`: ícone, capa e seis telas tiradas do jogo de verdade.
+- `tools/store.mjs shots` joga as salas e guarda as telas candidatas; `tools/store.mjs final` monta `store/` com as escolhidas em `tools/store.json`.
+- `tools/portal.mjs` abre o pacote como o Play abre (outra origem, quadro isolado e a mesma política de segurança) e mede os quadros por segundo no computador e no celular emulado.
+- Publicar: `npx egm publish --dry-run` confere tudo sem enviar nada, e `npx egm publish` envia.
 
 ## 9. Fora desta versão
 

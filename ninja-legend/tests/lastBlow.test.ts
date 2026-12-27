@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import sharp from 'sharp';
 import falls from '../src/data/falls.json';
 import { TILE } from '../src/sim/tuning';
 import { NO_INPUT } from '../src/sim/input';
@@ -158,5 +159,15 @@ describe('the paper and the ink', () => {
     expect(splashOf(12)).toEqual(splashOf(12));
     const mean = splashOf(34).reduce((sum, d) => sum + Math.cos(d.angle), 0) / 34;
     expect(mean).toBeGreaterThan(0.2);
+  });
+});
+
+describe('the sheets of phones', () => {
+  it('are half of the big ones, with every drawing inside', async () => {
+    for (const [name, drawings] of Object.entries(falls.clips)) {
+      const [big, small] = await Promise.all(['', '-small'].map((end) => sharp(`public/art/last-${name}${end}.webp`).metadata()));
+      expect([small!.width, small!.height], name).toEqual([big!.width! / 2, Math.ceil(big!.height! / 2)]);
+      expect(Math.max(...drawings.map(([, y, , h]) => y! + h!)) / 2, name).toBeLessThanOrEqual(small!.height!);
+    }
   });
 });

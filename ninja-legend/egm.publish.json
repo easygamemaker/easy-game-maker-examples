@@ -1,0 +1,14 @@
+{
+  "slug": "secret-of-the-last-ninja",
+  "title": "Secret of the Last Ninja",
+  "description": "Um golpe mata, e você também cai com um só. Passe pela sombra ou abra caminho na lâmina por cinco fases, até o mestre que vendeu o clã.",
+  "longDescription": "Akemi é a última aprendiz de um clã de ninjas. Alguém abriu o portão, e ela vai descobrir quem foi.\n\nSão 17 salas em cinco fases: telhados na chuva, feira noturna, estação de metrô, torre corporativa e a cobertura, onde o mestre espera.\n\nDuas formas de vencer cada sala:\n- Pela sombra: apague luzes, atraia guardas com o som, esconda corpos e saia sem ser vista.\n- Pela lâmina: corra, role, rebata balas e use o foco para deixar o tempo lento.\n\nCada fase dá uma nota pelo tempo, pelo estilo, pelos alarmes e pelo pergaminho escondido. O último inimigo da fase cai em silhueta.\n\nJoga com teclado e mouse, controle ou toque. Os botões podem ser trocados, e há opções para reduzir clarões e tremor. No celular, jogue na horizontal. Contém violência estilizada com sangue.",
+  "tags": ["ninja", "furtividade", "ação", "plataforma", "2d", "um golpe"],
+  "category": "action",
+  "license": "proprietary",
+  "icon": "store/icon.png",
+  "cover": "store/cover.jpg",
+  "screenshots": ["store/screenshot-1.jpg", "store/screenshot-2.jpg", "store/screenshot-3.jpg", "store/screenshot-4.jpg", "store/screenshot-5.jpg", "store/screenshot-6.jpg"],
+  "input": ["keyboard", "mouse", "gamepad", "touch"],
+  "usesNetwork": false
+}

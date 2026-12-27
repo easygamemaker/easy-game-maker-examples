@@ -2,6 +2,7 @@ import { Sprite, Texture, type App } from 'easy-game-maker';
 import falls from '../data/falls.json';
 import type { GuardKind } from '../sim/world';
 import { bake } from '../ui/label';
+import { firstDevice } from '../input/device';
 import { clipOf, type ClipName } from './blowPlan';
 
 /** Place of a drawing on its sheet, and then where it goes and its size in the room, from the feet of the body. */
@@ -13,6 +14,8 @@ export class Falls {
   private readonly clips = new Map<ClipName, readonly Texture[]>();
   private readonly asked = new Set<ClipName>();
   readonly dot: Texture;
+  /** Phones get sheets of half the size, with a quarter of the memory. */
+  private readonly small = firstDevice() === 'touch';
 
   constructor(private readonly app: App) {
     this.dot = bake(app, 'ink-dot', DOT, DOT, (c) => {
@@ -38,8 +41,9 @@ export class Falls {
   }
 
   private async load(name: ClipName): Promise<void> {
-    const sheet = await this.app.assets.loadImageFromUrl(`art/last-${name}.webp`);
-    this.clips.set(name, (falls.clips[name] as Drawing[]).map(([x, y, w, h]) => Texture.region(sheet, x!, y!, w!, h!)));
+    const sheet = await this.app.assets.loadImageFromUrl(`art/last-${name}${this.small ? '-small' : ''}.webp`);
+    const k = this.small ? 0.5 : 1;
+    this.clips.set(name, (falls.clips[name] as Drawing[]).map(([x, y, w, h]) => Texture.region(sheet, x! * k, y! * k, w! * k, h! * k)));
   }
 
   has(name: ClipName): boolean {

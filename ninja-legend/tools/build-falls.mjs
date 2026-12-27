@@ -83,8 +83,14 @@ async function build(name) {
   }));
   const { placed, height } = packShelves(frames, SHEET, PAD);
   const out = await sharp({ create: { width: SHEET, height, channels: 4, background: '#00000000' } })
-    .composite(placed.map((p) => ({ input: p.image, left: p.x, top: p.y }))).webp({ quality: 86, alphaQuality: 90 }).toFile(join(ROOT, 'public', 'art', `last-${name}.webp`));
-  console.log(name, frames.length, `${SHEET}x${height}`, `${Math.round(out.size / 1024)} kB`);
+    .composite(placed.map((p) => ({ input: p.image, left: p.x, top: p.y }))).png().toBuffer();
+  const to = (file, image) => image.webp({ quality: 86, alphaQuality: 90 }).toFile(join(ROOT, 'public', 'art', file));
+  const [big] = await Promise.all([
+    to(`last-${name}.webp`, sharp(out)),
+    // Phones have little memory for pictures: half the size takes a quarter of it.
+    to(`last-${name}-small.webp`, sharp(out).resize({ width: SHEET / 2, height: Math.ceil(height / 2), fit: 'fill' })),
+  ]);
+  console.log(name, frames.length, `${SHEET}x${height}`, `${Math.round(big.size / 1024)} kB`);
   return [...placed].sort((a, b) => a.i - b.i).map((p) => [p.x, p.y, p.w, p.h, ...p.at]);
 }
 
