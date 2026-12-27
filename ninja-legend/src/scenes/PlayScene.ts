@@ -10,6 +10,7 @@ import { gradeOf } from '../sim/score';
 import { Hud } from '../ui/Hud';
 import { Opening } from '../ui/Opening';
 import { Overlay } from '../ui/Overlay';
+import { kindsIn } from '../sim/room';
 import { litAt } from '../sim/vision';
 import { apart, foresee } from '../view/blowPlan';
 import { applyFinish, type Finish } from '../view/finish';
@@ -110,7 +111,8 @@ export class PlayScene extends Scene {
     sounds.enter(place);
     this.rain.visible = LOOKS[place].rain;
     this.view = new RoomView(app, art, this.world, lights, art.backdrops[place], LOOKS[place]);
-    if (this.endsStage) this.params.game.falls.prepare(this.world.guards.map((g) => g.kind));
+    // The next room too: a fast player clears a room in five seconds.
+    if (!this.params.room) this.params.game.falls.prepare(kindsIn(ROOMS.slice(this.params.index, this.params.index + 2)));
     this.view.onStep = () => sounds.play(Math.random() < 0.5 ? 'step_1' : 'step_2', 0.28);
     this.camera = new Camera(VIEW.w, VIEW.h).setWorld(this.view.lit)
       .setBounds(0, 0, this.world.tiles.cols * TILE, this.world.tiles.rows * TILE)
@@ -165,13 +167,13 @@ export class PlayScene extends Scene {
     this.view.afterTick();
   }
 
-  /** The last guard of a stage falls. Returns false when it has to be an ordinary blow. */
+  /** The last guard of a room falls. Returns false when it has to be an ordinary blow. */
   private startBlow(): boolean {
     // Two guards may fall in the same tick.
     if (this.blow) return true;
     const { app, falls, sounds, save } = this.params.game;
     const kill = this.view.lastKill;
-    if (!this.endsStage || !kill || this.world.guards.some((g) => g.state !== 'dead')) return false;
+    if (this.params.room || !kill || this.world.guards.some((g) => g.state !== 'dead')) return false;
     const { kind } = this.world.guards[kill.index]!;
     if (!LastBlow.ready(falls, kind, kill.cut)) return false;
     const end = foresee(this.world, kill.index);

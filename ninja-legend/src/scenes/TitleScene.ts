@@ -3,6 +3,7 @@ import { Scene, Sprite, type RectShape, type SceneParams, type Text } from 'easy
 import { ROOMS, STAGES, stageOf } from '../data/stages';
 import type { Game } from '../game';
 import { isOpen, withoutProgress } from '../save';
+import { kindsIn } from '../sim/room';
 import { CARD, ControlsCard } from '../ui/ControlsCard';
 import { bake, label } from '../ui/label';
 import { Menu } from '../ui/Menu';
@@ -42,6 +43,7 @@ export class TitleScene extends Scene {
     app.lighting.reset();
     app.timeScale = 1;
     this.game.sounds.enter('rooftops');
+    this.game.falls.prepare(kindsIn(STAGES[0]!.rooms));
     this.scaleX = this.scaleY = RES;
     this.cover = new Sprite({ texture: art.cover, x: VIEW.w / 2, y: VIEW.h / 2, width: VIEW.w, height: VIEW.h });
     const shade = new Sprite({ texture: bake(app, 'title-shade', 320, 4, (ctx) => {

@@ -44,7 +44,7 @@ async function open(room) {
 const clean = (c, hud = true) => !c.blow && c.lights && c.turn === 0 && c.hidden === 0 && c.player && c.hud === hud;
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
-for (const room of [4, 8, 12, 16, 17]) {
+for (const room of [1, 2, 4, 8, 12, 16, 17]) {
   const page = await open(room);
   // A page that has just opened drops pictures by itself.
   await wait(page, 1200);

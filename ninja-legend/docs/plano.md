@@ -123,15 +123,15 @@ O primeiro protótipo travava no guarda: o corpo só andava a cada 6 quadros e t
 | Volta | 0,35 s | Cores e luz da sala, ainda em câmera lenta | Continua do mesmo ponto, sem salto |
 | Abertura | 1,0 s | A queda termina e o tempo volta ao normal | Zoom de saída em uma só curva, até o enquadramento normal |
 
-- **Quando:** ao cair o último guarda da última sala de cada fase, e na queda do Mestre. São 5 vezes no jogo. Nas outras salas fica o golpe final de hoje.
+- **Quando:** ao cair o último guarda de qualquer uma das 17 salas, incluindo o Mestre. Na versão 1.0.0 valia só para a última sala de cada fase, e nas outras parecia defeito.
 - **Quem passa pela sombra** e deixa guardas vivos não vê o efeito, porque não houve último inimigo.
 - **Som:** no corte a música e o ambiente quase somem e entra um golpe com tambor grave, mais alto que os outros efeitos. Um segundo impacto marca a volta das cores, e um terceiro, a queda do corpo.
 - **Conforto:** a opção "Clarões" controla o branco. No mínimo, o fundo fica cinza em vez de branco. A opção "Tremor" controla a inclinação da câmera.
 - **Regras:** nada muda em `src/sim`. A sala segue sozinha até os corpos pararem, e esse tempo é descontado da nota. Se uma bala ainda fosse matar a jogadora, o efeito não acontece e ela continua no controle.
 - **Movimento:** cada inimigo tem a própria queda, quadro a quadro, feita com o Seedance 2.6 Flash: vigia, bruto, atirador, escudeiro e Mestre. A Akemi tem três golpes: de lado, subindo e caindo. Com bala rebatida, a cena mostra só a vítima.
-- **Carga:** os desenhos (cerca de 6 MB) só carregam na última sala de cada fase, em segundo plano. Se ainda não chegaram, fica o golpe final comum.
+- **Carga:** os desenhos (cerca de 6 MB) carregam em segundo plano: os da primeira fase já no menu, e os de cada sala uma sala antes. Se ainda não chegaram, fica o golpe final comum.
 - **Onde está:** `src/view/blowPlan.ts` (tempos, câmera e trajetos, com testes), `src/view/LastBlow.ts` e `src/view/Falls.ts` (imagem), `tools/build-falls.mjs` (recorte).
-- **Verificação:** `tools/finale.mjs` filma 16 casos (cada inimigo dos dois lados, subindo, caindo e bala rebatida). `tools/finale-rules.mjs` mede 60 quadros por segundo nas 5 fases e confere pausa, recomeço e opções. As 34 rotas continuam vencendo.
+- **Verificação:** `tools/finale.mjs` filma 16 casos (cada inimigo dos dois lados, subindo, caindo e bala rebatida). `tools/finale-rules.mjs` mede 60 quadros por segundo em 7 salas e confere pausa, recomeço e opções. `tools/routes.mjs` vence as 34 rotas e exige o efeito sempre que cai o último guarda.
 - **Celular:** toque carrega folhas com metade do tamanho (`last-*-small.webp`), que ocupam um quarto da memória. Medido em celular emulado no Chrome. Falta conferir em um aparelho de verdade e no Safari.
 - Gasto acumulado: US$ 18,60 em imagens e movimento (dois golpes a mais da Akemi, US$ 1,64, além do previsto, e US$ 0,30 da capa e do ícone da loja), e cerca de 9.260 créditos de áudio.
 

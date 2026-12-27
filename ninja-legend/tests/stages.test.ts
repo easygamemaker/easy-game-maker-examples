@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ROOMS, STAGES, stageOf } from '../src/data/stages';
+import { kindsIn } from '../src/sim/room';
 import { createWorld } from '../src/sim/world';
 
 describe('stages', () => {
@@ -14,6 +15,12 @@ describe('stages', () => {
     expect(stageOf(15)).toMatchObject({ stage: { place: 'tower' }, number: 4, first: 12 });
     expect(stageOf(16)).toMatchObject({ stage: { place: 'summit' }, number: 5, first: 16 });
   });
+});
+
+test('the guards of a group of rooms are known before it opens, each kind once', () => {
+  expect(kindsIn([])).toEqual([]);
+  expect(kindsIn(STAGES[0]!.rooms)).toEqual(['lookout', 'brute']);
+  for (const room of ROOMS) expect(new Set(kindsIn([room]))).toEqual(new Set(createWorld(room).guards.map((g) => g.kind)));
 });
 
 describe.each(ROOMS.map((room) => [room.id, room] as const))('%s', (_, room) => {

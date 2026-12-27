@@ -7,6 +7,12 @@ import type { GuardKind, Hazard, Point, RoomDef, World } from './world';
 
 const GUARDS: Readonly<Record<string, GuardKind>> = { g: 'lookout', b: 'brute', s: 'shooter', h: 'shield', m: 'boss' };
 
+/** The guards of each room, each kind once. */
+export function kindsIn(rooms: readonly RoomDef[]): GuardKind[] {
+  const chars = new Set(rooms.flatMap((r) => r.map.flatMap((row) => [...row])));
+  return Object.keys(GUARDS).filter((c) => chars.has(c)).map((c) => GUARDS[c]!);
+}
+
 function beamEnd(tiles: Tiles, mark: Mark): number {
   let row = mark.row;
   while (row < tiles.rows && !isSolid(tiles, mark.col, row)) row++;

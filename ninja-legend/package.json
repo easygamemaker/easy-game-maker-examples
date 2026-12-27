@@ -1,6 +1,6 @@
 {
   "name": "secret-of-the-last-ninja",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A 2D ninja game of shadow and blade built with Easy Game Maker",
   "type": "module",
   "scripts": {
