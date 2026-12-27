@@ -12,9 +12,10 @@ import { createLights } from './view/arc';
 import { loadArt } from './view/art';
 import { installFinish } from './view/finish';
 import { Falls } from './view/Falls';
+import { QUALITY } from './view/quality';
 import { createCanvas, RES, VIEW } from './view/screen';
 
-const app = new App({ canvas: createCanvas(), width: VIEW.w * RES, height: VIEW.h * RES, backgroundColor: '#05060b', targetFps: 60, fixedHz: 60 });
+const app = new App({ canvas: createCanvas(), width: VIEW.w * RES, height: VIEW.h * RES, backgroundColor: '#05060b', targetFps: QUALITY.fps, fixedHz: 60 });
 
 /** `#treino` and `#sala2` open a room at once, for practice and for tests. */
 function direct(game: Game): SceneParams | null {

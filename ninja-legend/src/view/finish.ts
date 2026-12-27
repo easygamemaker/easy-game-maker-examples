@@ -1,4 +1,5 @@
 import type { App } from 'easy-game-maker';
+import { QUALITY } from './quality';
 
 /** Strength of each look, 0 to 1. */
 export interface Finish { chroma: number; bloom: number; focus: number; rewind: number; flash: number; danger: number }
@@ -15,7 +16,7 @@ const FRAGMENT = `
   vec3 c = vec3(texture(u_texture, uv + split).r, base.g, texture(u_texture, uv - split).b);
   vec3 glow = vec3(0.0);
   vec2 px = 1.0 / u_resolution;
-  for (int i = 0; i < 12; i++) {
+  for (int i = 0; i < ${QUALITY.glow ? 12 : 0}; i++) {
     float a = float(i) * 2.39996;
     float r = 3.0 + float(i) * 1.7;
     vec3 s = texture(u_texture, uv + vec2(cos(a), sin(a)) * r * px).rgb;

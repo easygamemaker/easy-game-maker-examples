@@ -273,6 +273,10 @@ A pausa da etapa 3 custa até US$ 2. Ela evita gastar o resto numa direção de 
 - Conferência visual das animações quadro a quadro.
 - Meta de pacote: até 40 MB.
 
+### Modo leve
+
+O teste automático do Play abre o jogo sem placa de vídeo, com o processador desenhando tudo, e recusou a primeira versão por demora. `src/view/quality.ts` reconhece esse caso pelo nome do driver e passa para 360p, 30 quadros por segundo e sem o brilho. Vale também para o jogador com o navegador sem aceleração gráfica. Com placa de vídeo nada muda.
+
 ### Página da loja
 
 - As imagens ficam em `store/` e são citadas em `egm.publish.json`: ícone, capa e seis telas tiradas do jogo de verdade.

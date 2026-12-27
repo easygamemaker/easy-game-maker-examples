@@ -1,7 +1,9 @@
+import { QUALITY } from './quality';
+
 /** Size of the stage in the units every scene uses. */
 export const VIEW = { w: 1280, h: 720 } as const;
-/** Canvas pixels per unit: the game is drawn in 1080p. */
-export const RES = 1.5;
+/** Canvas pixels per unit: the game is drawn in 1080p, or in 360p without a graphics card. */
+export const RES = QUALITY.res;
 
 /**
  * Canvas of the game. Everything on it is a picture, so smoothing the edges of polygons only costs time:
