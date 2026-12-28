@@ -5,6 +5,7 @@ import type { SaveStore } from './save';
 import type { Lights } from './view/arc';
 import type { Art } from './view/art';
 import type { Falls } from './view/Falls';
+import type { Pace } from './view/pace';
 
 /** What every scene shares. */
 export interface Game {
@@ -15,4 +16,5 @@ export interface Game {
   readonly sounds: Sounds;
   readonly controls: Controls;
   readonly save: SaveStore;
+  readonly pace: Pace;
 }

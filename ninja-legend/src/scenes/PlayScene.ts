@@ -18,7 +18,7 @@ import { LastBlow } from '../view/LastBlow';
 import { LOOKS } from '../view/looks';
 import { Rain } from '../view/Rain';
 import { RoomView } from '../view/RoomView';
-import { RES, VIEW } from '../view/screen';
+import { fitScreen, RES, VIEW } from '../view/screen';
 import { box } from '../view/terrain';
 
 /** `room` opens a room that is not on the list, such as the practice one. */
@@ -65,13 +65,20 @@ export class PlayScene extends Scene {
   override onCreate(params?: SceneParams): void {
     this.params = params as unknown as PlayParams;
     const { game } = this.params;
-    this.scaleX = this.scaleY = RES;
-    this.hud = new Hud(game);
-    this.overlay = new Overlay(game);
+    fitScreen(game.app, game.pace);
+    this.fit();
     this.veil = box(0, 0, VIEW.w, VIEW.h, '#03040a');
     game.controls.takeAway();
     this.start();
     this.announce();
+  }
+
+  /** What depends on the size of the picture. */
+  private fit(): void {
+    const { game } = this.params;
+    this.scaleX = this.scaleY = RES;
+    this.hud = new Hud(game);
+    this.overlay = new Overlay(game);
   }
 
   private get room(): RoomDef {
@@ -245,8 +252,10 @@ export class PlayScene extends Scene {
   }
 
   private open(index: number): void {
-    this.params = { game: this.params.game, index };
+    const { game } = this.params;
+    this.params = { game, index };
     this.dark = 1;
+    if (fitScreen(game.app, game.pace)) this.fit();
     this.start();
     this.announce();
   }
@@ -287,6 +296,7 @@ export class PlayScene extends Scene {
 
   override onUpdate(dt: number): void {
     const { app, sounds } = this.params.game;
+    this.params.game.pace.watch();
     const real = app.timeScale > 0 ? dt / app.timeScale : dt;
     this.dark = Math.max(0, this.dark - real / FADE);
     this.veil.visible = this.dark > 0;

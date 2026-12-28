@@ -10,7 +10,7 @@ import { Menu } from '../ui/Menu';
 import type { MenuItem } from '../ui/choices';
 import { BINDING_HELP, bindingItems, optionItems } from '../ui/pages';
 import { Rain } from '../view/Rain';
-import { RES, VIEW } from '../view/screen';
+import { fitScreen, RES, VIEW } from '../view/screen';
 import { box } from '../view/terrain';
 import { applyFinish } from '../view/finish';
 
@@ -44,6 +44,7 @@ export class TitleScene extends Scene {
     app.timeScale = 1;
     this.game.sounds.enter('rooftops');
     this.game.falls.prepare(kindsIn(STAGES[0]!.rooms));
+    fitScreen(app, this.game.pace);
     this.scaleX = this.scaleY = RES;
     this.cover = new Sprite({ texture: art.cover, x: VIEW.w / 2, y: VIEW.h / 2, width: VIEW.w, height: VIEW.h });
     const shade = new Sprite({ texture: bake(app, 'title-shade', 320, 4, (ctx) => {
@@ -164,6 +165,7 @@ export class TitleScene extends Scene {
   override onUpdate(dt: number): void {
     const { app, controls, sounds } = this.game;
     this.time += dt;
+    this.game.pace.watch();
     sounds.theme('music_title');
     this.rain.update(dt, 0);
     // The picture breathes, so the screen is never a still.
