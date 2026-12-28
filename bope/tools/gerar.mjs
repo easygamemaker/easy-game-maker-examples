@@ -1,4 +1,4 @@
-// Uso: node tools/gerar.mjs <etapa...>. Etapas: efeitos texturas conceitos cena mapas modelos animar sons video loja
+// Uso: node tools/gerar.mjs <etapa...>. Etapas: chefe efeitos texturas conceitos cena mapas modelos animar sons video loja
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -29,7 +29,7 @@ async function mapas(nome) {
   return r.arquivos;
 }
 
-const FACES = { fuzil: 40000, inimigo: 16000, arma: 6000 };
+const FACES = { fuzil: 40000, inimigo: 16000, alemao: 24000, arma: 6000 };
 export async function modelo(nome) {
   const fino = nome === 'fuzil';
   return gerar({
@@ -42,25 +42,34 @@ export async function modelo(nome) {
 /** 690 anda atirando, 654 corre com fuzil, 177 leva tiro, 183 cai para trás, 184 cai para a frente. */
 const ANIMACOES = [690, 654, 177, 183, 184];
 /** O Tripo entrega o corpo olhando para +x e o esqueleto do Meshy supõe +z: sem girar antes, a malha rasga. */
-async function deFrente(origem) {
+async function deFrente(origem, nome) {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const doc = await io.read(origem);
   const giro = [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1];
   for (const n of doc.getRoot().listNodes()) if (n.getMesh()) transformMesh(n.getMesh(), giro);
-  const destino = join(VER, 'inimigo-de-frente.glb');
+  const destino = join(VER, `${nome}-de-frente.glb`);
   await io.write(destino, doc);
   return destino;
 }
 
+const animado = async (nome, saida, altura) =>
+  gerar({ nome: saida, modelo: 'fal-ai/meshy/rigging/multi-animation', custo: 0.2 + 0.12 * ANIMACOES.length, entrada: { height_meters: altura, animation_action_ids: ANIMACOES }, arquivos: { model_url: await deFrente(glb(await modelo(nome)), nome) } });
+const som = (n, [text, duration_seconds]) =>
+  gerar({ nome: `som-${n}`, modelo: 'fal-ai/elevenlabs/sound-effects/v3', custo: Math.ceil(duration_seconds * 0.2) / 100, entrada: { text, duration_seconds, prompt_influence: 0.6, loop: n === 'ambiente', output_format: 'mp3_44100_128' } });
+
 const ETAPAS = {
+  'conceito-chefe': () => conceito('alemao'),
   texturas: () => todos(texturas, textura),
   conceitos: () => todos(conceitos, conceito),
   cena: () => Promise.all([imagem('cena', cena, '16:9'), imagem('horizonte', horizonte, '21:9')]),
   mapas: () => todos(texturas, mapas),
   modelos: () => todos(conceitos, modelo),
-  animar: async () =>
-    gerar({ nome: 'corpo-animado', modelo: 'fal-ai/meshy/rigging/multi-animation', custo: 0.2 + 0.12 * ANIMACOES.length, entrada: { height_meters: 1.78, animation_action_ids: ANIMACOES }, arquivos: { model_url: await deFrente(glb(await modelo('inimigo'))) } }),
-  sons: () => todos(sons, (n, [text, duration_seconds]) => gerar({ nome: `som-${n}`, modelo: 'fal-ai/elevenlabs/sound-effects/v3', custo: Math.ceil(duration_seconds * 0.2) / 100, entrada: { text, duration_seconds, prompt_influence: 0.6, loop: n === 'ambiente', output_format: 'mp3_44100_128' } })),
+  animar: () => animado('inimigo', 'corpo-animado', 1.78),
+  chefe: async () => {
+    await animado('alemao', 'alemao-animado', 1.96);
+    await som('grito', sons.grito);
+  },
+  sons: () => todos(sons, som),
   efeitos: () =>
     Promise.all([
       gerar({ nome: 'fx-explosao', modelo: 'bytedance/seedance-2.5/text-to-video', custo: 0.89, entrada: { prompt: efeitos.explosao, resolution: '480p', duration: '4', aspect_ratio: '1:1', generate_audio: false, bitrate_mode: 'high' } }),

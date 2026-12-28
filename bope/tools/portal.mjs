@@ -1,5 +1,5 @@
 // Abre o jogo pronto como o Play faz: outra origem, moldura isolada e a política de segurança dele.
-// node tools/portal.mjs [cpu]   Precisa de dist/web (npx egm publish --dry-run). "cpu" imita o servidor do Play, sem placa de vídeo.
+// node tools/portal.mjs [cpu]   TURNO=1..3   Precisa de dist/web (npx egm publish --dry-run). "cpu" imita o servidor do Play, sem placa de vídeo.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -35,6 +35,7 @@ await p.waitForFunction(() => true);
 await moldura.locator('#entrar:not([disabled])').waitFor({ timeout: 60_000 });
 const pronto = seg();
 await p.screenshot({ path: 'tools/.cache/fotos/portal-1.jpg', type: 'jpeg' });
+await p.frames()[1].evaluate((n) => window.__ENSAIO__.mudarTurno(n), Number(process.env.TURNO ?? 1) - 1);
 await moldura.locator('#entrar').click();
 await p.waitForTimeout(2500);
 await p.screenshot({ path: 'tools/.cache/fotos/portal-2.jpg', type: 'jpeg' });

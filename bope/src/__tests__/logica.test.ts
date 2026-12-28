@@ -4,7 +4,7 @@ import { BOTIJOES, RAIO_EXPLOSAO, acertarBotijao, danoDaExplosao, estourar, expl
 import {
   CADENCIA, PASSO, PENTE, SETORES, TEMPO_RECARGA, VIDA, acertar, atingir, atirar, chanceDeAcerto, chao, enxerga, ferir,
   novaMissao, novoFuzil, novoInimigo, novoJogador, passarFuzil, passarInimigo, passarJogador, passarMissao, raioCaixa, raioEsfera,
-  recarregar, sorteio, total, type Caixa, type Inimigo,
+  recarregar, sorteio, type Caixa, type Inimigo,
 } from '../logica';
 
 const olho = { x: 0, y: 1.6, z: 5 };
@@ -115,7 +115,7 @@ describe('missão', () => {
       nascidos += p.nascem.length;
       if (p.evento) eventos.push(p.evento);
     }
-    expect(nascidos).toBe(total);
+    expect(nascidos).toBe(12);
     expect(eventos).toEqual(['comecou', 'limpou', 'comecou', 'limpou', 'comecou', 'venceu']);
     expect(passarMissao(m, -40, 0, PASSO).evento).toBeNull();
   });

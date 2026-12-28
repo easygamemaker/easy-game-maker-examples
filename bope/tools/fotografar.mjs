@@ -1,4 +1,4 @@
-// Fotografa a mesma cena em cada fase: node tools/fotografar.mjs <pasta> [cenas] [fases]
+// Fotografa a mesma cena em cada fase: node tools/fotografar.mjs <pasta> [cenas] [níveis de realismo]   TURNO=1..3 escolhe a hora do dia
 // Exige o jogo servido em URL (padrão http://127.0.0.1:5260). Roda na placa de vídeo, uma página por vez.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +18,8 @@ const CENAS = {
   mira: { x: 0.4, z: -14.8, giro: 0.02, olhar: 0.03, ini: [[-0.3, -24], [2.4, -25]], quadros: 60, teclas: ['Mouse2'] },
   alto: { x: 0.5, z: -38, giro: 0.1, olhar: 0.03, ini: [[-1.4, -46], [2.8, -44]], quadros: 50 },
   queda: { x: 0.2, z: -16, giro: -0.05, olhar: -0.09, ini: [[0.4, -19.5]], quadros: 230, teclas: ['Mouse0'], ate: 40 },
+  chefe: { x: 0.4, z: -38.6, giro: 0.02, olhar: 0.03, ini: [], chefe: [0, -45], quadros: 30 },
+  retrato: { x: 0.35, z: -42.6, giro: 0.05, olhar: -0.05, ini: [], chefe: [0, -45], quadros: 20 },
   corpo: { x: 0.2, z: -16, giro: 0, olhar: -0.1, ini: [[0.4, -18.4]], quadros: 30, teclas: ['KeyC'] },
 };
 
@@ -30,6 +32,7 @@ try {
   await pagina.goto(URL_JOGO);
   await pagina.waitForFunction(() => window.__ENSAIO__, null, { timeout: 30_000 });
   await pagina.evaluate(() => window.__ENSAIO__.pronto);
+  await pagina.evaluate((n) => window.__ENSAIO__.mudarTurno(n), Number(process.env.TURNO ?? 1) - 1);
   for (const nome of cenas.split(',')) {
     await pagina.evaluate(async (c) => {
       const e = window.__ENSAIO__;
@@ -38,6 +41,7 @@ try {
       e.corpo.position.x = c.x;
       e.controle.setLook(c.giro, c.olhar);
       for (const [x, z] of c.ini) e.por(x, z);
+      if (c.chefe) e.por(...c.chefe, true);
       for (const t of c.teclas ?? []) e.game.input.press(t);
       for (let i = 0; i < c.quadros; i++) {
         if (i === c.ate) for (const t of c.teclas ?? []) e.game.input.release(t);

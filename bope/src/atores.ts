@@ -49,14 +49,15 @@ const MOMENTO_DE_MIRA = 0.35;
 /** O corpo sai do fal.ai olhando para +z depois do esqueleto. */
 const GIRO_DO_CORPO = 0;
 
-export function criarBoneco(corpo: LoadedModel, arma: LoadedModel): Boneco {
+/** `porte` é o tamanho em relação aos comuns: o corpo do chefão já vem maior, mas a arma e o rascunho não. */
+export function criarBoneco(corpo: LoadedModel, arma: LoadedModel, porte = 1): Boneco {
   const raiz = new THREE.Group();
   const real = SkeletonUtils.clone(corpo.scene);
   real.rotation.y = GIRO_DO_CORPO;
   models.castShadows(real);
   const fuzil = arma.scene.clone(true);
   models.castShadows(fuzil);
-  fuzil.scale.setScalar(0.88);
+  fuzil.scale.setScalar(0.88 * porte ** 2);
   const mao = new THREE.Group();
   mao.add(fuzil);
   fuzil.position.set(0, 0.02, 0.17);
@@ -71,6 +72,7 @@ export function criarBoneco(corpo: LoadedModel, arma: LoadedModel): Boneco {
     caixote([0.36, 0.86, 0.2], [0, 0.44, 0], '#3f4247'),
     caixote([0.08, 0.1, 0.8], [0.12, 1.32, 0.35], '#26282a'),
   );
+  rascunho.scale.setScalar(porte);
   raiz.add(real, mao, rascunho);
 
   const roupas = [...vestir(real, '#6d6650', 1), ...vestir(fuzil, '#4a4038', 1)];

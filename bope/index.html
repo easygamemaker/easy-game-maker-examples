@@ -14,22 +14,24 @@
       <div class="texto">
         <p class="hora">05h47 · Zona Norte</p>
         <h1>Operação<br />Alvorada</h1>
-        <p id="resumo">Suba o morro, limpe a pracinha e chegue ao alto.</p>
+        <p id="resumo">Três fases no mesmo morro: amanhecer, meio-dia e noite. No fim, o Alemão espera no alto.</p>
         <button id="entrar" disabled>Carregando…</button>
         <dl>
           <div><dt>WASD</dt><dd>andar</dd></div><div><dt>Shift</dt><dd>correr</dd></div><div><dt>C</dt><dd>agachar</dd></div>
           <div><dt>Clique</dt><dd>atirar</dd></div><div><dt>Botão direito</dt><dd>mirar</dd></div><div><dt>R</dt><dd>recarregar</dd></div>
-          <div><dt>0 a 5</dt><dd>fase da técnica</dd></div>
+          <div><dt>0 a 5</dt><dd>nível de realismo</dd></div>
         </dl>
       </div>
     </section>
     <div id="jogo" hidden>
       <p id="objetivo"></p>
-      <p id="fase"></p>
+      <div id="canto"><p id="turno"></p><p id="fase"></p></div>
+      <div id="chefe" hidden><p>Alemão</p><i></i></div>
       <div id="cruz"><i></i><i></i><i></i><i></i></div>
       <div id="acerto"></div>
       <div id="dano"></div>
       <p id="municao"><b>30</b><span>150</span></p>
+      <div id="passagem"><p></p><h2></h2><span></span></div>
       <p id="aviso"></p>
     </div>
   </main>
