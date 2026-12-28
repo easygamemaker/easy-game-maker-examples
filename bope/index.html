@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operação Alvorada</title>
+  <link rel="icon" href="./icone.png" />
+  <link rel="stylesheet" href="/src/tela.css" />
+</head>
+<body>
+  <main id="tela">
+    <section id="abertura">
+      <video src="./abertura.mp4" poster="./tex/abertura.webp" autoplay muted loop playsinline></video>
+      <div class="texto">
+        <p class="hora">05h47 · Zona Norte</p>
+        <h1>Operação<br />Alvorada</h1>
+        <p id="resumo">Suba o morro, limpe a pracinha e chegue ao alto.</p>
+        <button id="entrar" disabled>Carregando…</button>
+        <dl>
+          <div><dt>WASD</dt><dd>andar</dd></div><div><dt>Shift</dt><dd>correr</dd></div><div><dt>C</dt><dd>agachar</dd></div>
+          <div><dt>Clique</dt><dd>atirar</dd></div><div><dt>Botão direito</dt><dd>mirar</dd></div><div><dt>R</dt><dd>recarregar</dd></div>
+          <div><dt>0 a 5</dt><dd>fase da técnica</dd></div>
+        </dl>
+      </div>
+    </section>
+    <div id="jogo" hidden>
+      <p id="objetivo"></p>
+      <p id="fase"></p>
+      <div id="cruz"><i></i><i></i><i></i><i></i></div>
+      <div id="acerto"></div>
+      <div id="dano"></div>
+      <p id="municao"><b>30</b><span>150</span></p>
+      <p id="aviso"></p>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

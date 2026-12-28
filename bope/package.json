@@ -1,0 +1,32 @@
+{
+  "name": "operacao-alvorada",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Realistic first-person shooter built with Easy Game Maker 3D",
+  "type": "module",
+  "scripts": {
+    "dev": "egm simulate",
+    "build:web": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "assets": "node tools/gerar.mjs",
+    "assets:pack": "node tools/empacotar.mjs"
+  },
+  "dependencies": {
+    "easy-game-maker": "^0.6.1",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@fal-ai/client": "^1.0.0",
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "@types/three": "^0.185.4",
+    "meshoptimizer": "^0.22.0",
+    "playwright": "^1.63.0",
+    "sharp": "^0.34.0",
+    "typescript": "^5.5.0",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.11"
+  }
+}
