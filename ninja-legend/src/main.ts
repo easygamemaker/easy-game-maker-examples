@@ -13,7 +13,7 @@ import { loadArt } from './view/art';
 import { installFinish } from './view/finish';
 import { Falls } from './view/Falls';
 import { QUALITY } from './view/quality';
-import { createCanvas, RES, VIEW } from './view/screen';
+import { createCanvas, createPace, RES, VIEW } from './view/screen';
 
 const app = new App({ canvas: createCanvas(), width: VIEW.w * RES, height: VIEW.h * RES, backgroundColor: '#05060b', targetFps: QUALITY.fps, fixedHz: 60 });
 
@@ -34,7 +34,7 @@ async function boot(): Promise<void> {
   sounds.load().catch((error: unknown) => console.error('Some sounds could not load', error));
   const controls = new Controls(app);
   controls.bindings = save.value.bindings;
-  const game: Game = { app, art, lights: createLights(app), falls: new Falls(app), sounds, controls, save };
+  const game: Game = { app, art, lights: createLights(app), falls: new Falls(app), sounds, controls, save, pace: createPace(app) };
   app.scenes.add('title', TitleScene);
   app.scenes.add('play', PlayScene);
   app.scenes.add('ending', EndingScene);

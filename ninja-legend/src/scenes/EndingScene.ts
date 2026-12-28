@@ -6,7 +6,7 @@ import { totals } from '../save';
 import { bake, label } from '../ui/label';
 import { clock } from '../ui/Overlay';
 import { applyFinish } from '../view/finish';
-import { RES, VIEW } from '../view/screen';
+import { fitScreen, RES, VIEW } from '../view/screen';
 import { box } from '../view/terrain';
 
 /** Pictures of the end, what is told over each one and the way the camera drifts. */
@@ -37,6 +37,7 @@ export class EndingScene extends Scene {
     const { app, controls, sounds } = this.game;
     app.lighting.reset();
     app.timeScale = 1;
+    fitScreen(app, this.game.pace);
     this.scaleX = this.scaleY = RES;
     this.picture = new Sprite({ x: VIEW.w / 2, y: VIEW.h / 2, width: VIEW.w, height: VIEW.h });
     this.picture.visible = false;

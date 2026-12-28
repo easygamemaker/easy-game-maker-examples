@@ -1,6 +1,6 @@
 {
   "name": "secret-of-the-last-ninja",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A 2D ninja game of shadow and blade built with Easy Game Maker",
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "easy-game-maker": "^0.4.1"
+    "easy-game-maker": "^0.4.2"
   },
   "devDependencies": {
     "@fal-ai/client": "1.10.1",

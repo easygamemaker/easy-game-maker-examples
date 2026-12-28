@@ -34,8 +34,8 @@ export class Controls {
   private readonly fresh = new Set<string>();
   private clicked: Spot | null = null;
   private hovered: Spot | null = null;
-  /** The mouse only aims after it was used: before that its place means nothing. */
-  private pointed = false;
+  /** Where the mouse aims, in units of the stage. It only aims after it was used: before that its place means nothing. */
+  private pointed: Spot | null = null;
   private _away = false;
 
   constructor(private readonly app: App) {
@@ -50,12 +50,11 @@ export class Controls {
     for (const kind of ['touchstart', 'touchend'] as const) canvas.addEventListener(kind, (e) => e.preventDefault(), { passive: false });
     canvas.addEventListener('mousemove', (e) => {
       mouse();
-      this.pointed = true;
-      this.hovered = spot(e);
+      this.pointed = this.hovered = spot(e);
     });
     canvas.addEventListener('mousedown', (e) => {
       mouse();
-      this.pointed = true;
+      this.pointed = spot(e);
       this.fresh.add(`Mouse${e.button}`);
       this.struck.add(`Mouse${e.button}`);
       this.mouse.add(`Mouse${e.button}`);
@@ -133,10 +132,10 @@ export class Controls {
   }
 
   private keyboard(chestX: number, chestY: number): Intent {
-    const { x, y } = this.app.input.pointer;
+    const { pointed } = this;
     return {
       ...readKeys(this.bindings.keys, (code) => this.mouse.has(code) || this.fresh.has(code) || this.app.input.isKeyDown(code)),
-      aim: this.pointed ? Math.atan2(y / RES - chestY, x / RES - chestX) : null,
+      aim: pointed ? Math.atan2(pointed.y - chestY, pointed.x - chestX) : null,
     };
   }
 
