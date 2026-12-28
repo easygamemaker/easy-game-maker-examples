@@ -1,0 +1,11 @@
+*.local
+.DS_Store
+art-src/audio-raw/
+art-src/qa/
+art-src/raw/
+art-src/work/
+coverage/
+dist/
+node_modules/
+tools/.cache/
+public/__*.html
