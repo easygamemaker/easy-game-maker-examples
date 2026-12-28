@@ -1,4 +1,4 @@
-// Compara o ritmo do jogo sozinho e dentro de uma página como a do Play: node tools/comparar.mjs <local|moldura|portal|forte> [amd|intel|auto]
+// Compara o ritmo do jogo sozinho e dentro de uma página como a do Play: node tools/comparar.mjs <local|moldura|portal|forte> [amd|intel|auto]   TURNO=1..3
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
@@ -29,9 +29,9 @@ try {
   }
   await quadro.evaluate(() => window.__ENSAIO__.pronto);
   const pronto = Date.now() - inicio;
-  const r = await quadro.evaluate(async () => {
+  const r = await quadro.evaluate(async (turno) => {
     const e = window.__ENSAIO__;
-    e.comecar(); e.missaoEm(99); e.corpo.position.set(0.9, 3.2, -14.6);
+    e.mudarTurno(turno); e.comecar(); e.missaoEm(99); e.corpo.position.set(0.9, 3.2, -14.6);
     for (const [x, z] of [[-2.2, -20], [2.4, -25], [0.4, -26.4]]) e.por(x, z);
     let mortes = 0; // Cada queda recomeça a cena, para medir só o jogo em andamento.
     const montar = () => { mortes++; e.comecar(); e.missaoEm(99); e.corpo.position.set(0.9, 3.2, -14.6); for (const [x, z] of [[-2.2, -20], [2.4, -25], [0.4, -26.4]]) e.por(x, z); };
@@ -39,7 +39,7 @@ try {
     await new Promise((ok) => { const a0 = performance.now(); let a = a0; const q = (b) => { if (!e.estado().jogando) montar(); t.push(b - a); a = b; densidade.push(e.game.renderer.getPixelRatio()); b - a0 < 12_000 ? requestAnimationFrame(q) : ok(); }; requestAnimationFrame(q); });
     const u = t.slice(-Math.min(240, t.length >> 1)).sort((a, b) => a - b), gl = e.game.renderer.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info');
     return { placa: gl.getParameter(d.UNMASKED_RENDERER_WEBGL).slice(0, 70), tela: [innerWidth, innerHeight], pontos: [gl.drawingBufferWidth, gl.drawingBufferHeight], fps: Math.round((1000 * u.length) / u.reduce((x, y) => x + y)), p95: +u[Math.floor(u.length * 0.95)].toFixed(1), densidade: [densidade[0], densidade.at(-1)], jogando: e.estado().jogando, mortes };
-  });
+  }, Number(process.env.TURNO ?? 1) - 1);
   await p.screenshot({ path: `tools/.cache/fotos/comparar-${onde}.png` });
   console.log(onde, placa, JSON.stringify({ pronto, ...r }));
 } finally { await nav.close(); }

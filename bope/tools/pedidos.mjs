@@ -23,6 +23,10 @@ export const conceitos = {
     proporcao: '3:4',
     texto: `Full body game character reference of an adult fictional armed criminal, front view, standing straight in a clear A-pose with arms held about 40 degrees away from the body, legs slightly apart, open empty hands, looking at the camera. Face fully covered by a dark grey balaclava, faded olive football-style plain t-shirt under a worn brown tactical chest rig with magazine pouches, dark cargo shorts, bare calves, dusty sneakers. Athletic adult build, realistic proportions. ${FUNDO}`,
   },
+  alemao: {
+    proporcao: '3:4',
+    texto: `Full body game character reference of an adult fictional crime boss, a huge heavy-set powerful man about 45 years old, invented face that resembles no real person, front view, standing straight in a clear A-pose with arms held about 40 degrees away from the body and clearly separated from the torso, legs slightly apart, open empty hands, looking at the camera. Short cropped pale blond hair, thick blond beard, sunburnt weathered skin, a scar across one eyebrow, hard stare. Dark red short-sleeved shirt with sleeves rolled up over massive forearms, under a heavy bulky plain black armoured vest with thick shoulder pads and magazine pouches, thick plain gold chain, black cargo trousers, heavy black boots. Realistic proportions, broad shoulders. ${FUNDO}`,
+  },
   arma: {
     proporcao: '3:2',
     texto: `A worn assault rifle of an original fictional design, seen exactly from the left side, perfectly horizontal pointing left. Scratched dark steel, reddish wooden handguard and stock wrapped in old tape, curved steel magazine. Nobody holding it. ${FUNDO}`,
@@ -59,6 +63,7 @@ export const sons = {
   queda: ['Body in tactical gear falling heavily onto a cement floor, single fall, gear rattle. No voice.', 1.2],
   passo: ['Single boot footstep on gritty damp cement, close, short.', 0.5],
   zunido: ['Single supersonic bullet passing very close to the head from left to right, sharp crack and hiss of air. No gunshot.', 0.8],
+  grito: ['One deep gruff furious wordless battle shout of a big adult man outdoors between houses, short, powerful. No words, no music.', 1.6],
   dano: ['Short male grunt of effort and pain, single, restrained, adult.', 0.6],
   ambiente: ['Early morning ambience on a hillside neighbourhood in Rio: light wind between houses, distant dogs barking, birds, a far rooster, very distant city hum. No voices, no music, seamless loop.', 20],
 };

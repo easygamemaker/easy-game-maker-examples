@@ -33,6 +33,15 @@ const voltou = await ver();
 conferir('o clique da volta não atira', voltou.pente === antes.pente && voltou.tempos !== antes.tempos, voltou);
 await p.mouse.up(); await esperar(80); await p.mouse.down(); await esperar(300); await p.mouse.up();
 conferir('o clique seguinte atira', (await ver()).pente < antes.pente, null);
+// Cair na segunda fase recomeça na segunda, e não do início.
+await p.evaluate(() => { const e = window.__ENSAIO__; e.mudarTurno(1); e.missaoEm(99); e.corpo.position.set(0, 3.2, -16); for (const [x, z] of [[-1, -19], [0, -19], [1, -19], [-2, -20], [2, -20], [0, -21]]) e.por(x, z); });
+await prender(true);
+await p.waitForFunction(() => !window.__ENSAIO__.estado().jogando, null, { timeout: 25_000 });
+const botao = await p.locator('#entrar').textContent();
+await p.locator('#entrar').click(); await esperar(300);
+const denovo = await p.evaluate(() => { const s = window.__ENSAIO__.estado(); return { jogando: s.jogando, turno: s.turno, vida: s.vida }; });
+conferir('quem cai recomeça da mesma fase', /fase 2/.test(botao) && denovo.jogando && denovo.turno === 1 && denovo.vida === 100, [botao, denovo]);
+await p.screenshot({ path: 'tools/.cache/fotos/conferir-jogo.png' });
 conferir('sem erros', erros.length === 0, erros);
 await navegador.close();
 process.exit(falhas ? 1 : 0);

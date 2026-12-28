@@ -87,9 +87,13 @@ export function direcao(de: Ponto, para: Ponto): { d: Ponto; distancia: number }
   return { d: { x: x / distancia, y: y / distancia, z: z / distancia }, distancia };
 }
 
+/** O chão é feito de retas: basta olhar a linha em cada quina entre os dois pontos. */
+const morroNoMeio = (de: Ponto, para: Ponto): boolean =>
+  TRECHOS.some(({ ate: z, y1 }) => (z - de.z) * (z - para.z) < 0 && de.y + ((para.y - de.y) * (z - de.z)) / (para.z - de.z) < y1);
+
 export function enxerga(de: Ponto, para: Ponto, caixas: readonly Caixa[]): boolean {
   const { d, distancia } = direcao(de, para);
-  return maisPerto(de, d, caixas) >= distancia - 0.05;
+  return !morroNoMeio(de, para) && maisPerto(de, d, caixas) >= distancia - 0.05;
 }
 
 // --- Fuzil --------------------------------------------------------------------------------
@@ -111,6 +115,10 @@ export const podeAtirar = (f: Fuzil): boolean => f.pente > 0 && f.recarga <= 0 &
 export const atirar = (f: Fuzil): Fuzil => (podeAtirar(f) ? { ...f, pente: f.pente - 1, espera: f.espera + CADENCIA } : f);
 export const podeRecarregar = (f: Fuzil): boolean => f.recarga <= 0 && f.pente < PENTE && f.reserva > 0;
 export const recarregar = (f: Fuzil): Fuzil => (podeRecarregar(f) ? { ...f, recarga: TEMPO_RECARGA } : f);
+
+const RESERVA_CHEIA = 240;
+/** Munição recolhida de quem caiu. */
+export const municiar = (f: Fuzil, balas: number): Fuzil => ({ ...f, reserva: Math.min(Math.max(RESERVA_CHEIA, f.reserva), f.reserva + balas) });
 
 export function passarFuzil(f: Fuzil, dt: number): Fuzil {
   // A sobra negativa de um quadro conta no próximo tiro: sem isso a cadência dependeria dos quadros.
@@ -159,19 +167,50 @@ export interface Inimigo {
   /** Segundos até o próximo tiro, e quantos faltam na rajada. */
   readonly gatilho: number;
   readonly rajada: number;
+  /** Segundos sem ver o jogador. */
+  readonly cego: number;
+  readonly vigor: Vigor;
+  readonly chefe: boolean;
+  /** O chefão muda duas vezes, a cada terço de vida perdido. Nos outros é sempre 0. */
+  readonly etapa: number;
 }
+
+/** Quanto um grupo é mais duro que o da primeira fase: multiplicam a reação, a pausa entre rajadas e a pontaria. */
+export interface Vigor {
+  readonly reacao: number;
+  readonly folga: number;
+  readonly pontaria: number;
+}
+export const VIGOR: Vigor = { reacao: 1, folga: 1, pontaria: 1 };
+
+export const VIDA_CHEFE = 2100;
+export const DANO_CHEFE = 8;
+/** O chefão é maior que os outros: o corpo que recebe tiro cresce junto. */
+export const PORTE_CHEFE = 1.1;
+/** Onde ele para no alto do morro; a cada etapa vai para o seguinte. */
+export const POSTOS_CHEFE: readonly (readonly [x: number, z: number])[] = [[0, -45], [2.8, -41.2], [-1.7, -44], [0.3, -49.5]];
+const ETAPAS_CHEFE = 3;
 
 const CORRIDA = 4.3;
 const REACAO = 0.75;
 const TEMPO_ATINGIDO = 0.34;
+const TEMPO_ABALO = 1.1;
 export const ALTURA_PEITO = 1.25;
 export const ALTURA_CABECA = 1.62;
 
-export function novoInimigo(id: number, nasce: Ponto, posto: Ponto): Inimigo {
-  // Sai da porta para o meio da viela, segue por ela e entra no posto: assim não cruza parede.
+/** Sai para o meio da viela, segue por ela e entra no posto: assim não cruza parede. */
+function rotaPara(de: Ponto, posto: Ponto): readonly Ponto[] {
   const meio = (z: number): Ponto => ({ x: 0, y: chao(z), z });
-  const rota = nasce.x === posto.x && nasce.z === posto.z ? [] : [meio(nasce.z), meio(posto.z), posto];
-  return { id, pos: nasce, rota, estado: rota.length ? 'correr' : 'mirar', vida: 100, giro: 0, tempo: 0, gatilho: REACAO, rajada: 3 };
+  return de.x === posto.x && de.z === posto.z ? [] : [meio(de.z), meio(posto.z), posto];
+}
+function rotaDoChefe(de: Ponto, qual: number): readonly Ponto[] {
+  const [x, z] = POSTOS_CHEFE[qual % POSTOS_CHEFE.length] ?? [0, -45];
+  return rotaPara(de, { x, y: chao(z), z });
+}
+
+export function novoInimigo(id: number, nasce: Ponto, posto: Ponto, { vigor = VIGOR, chefe = false }: { vigor?: Vigor; chefe?: boolean } = {}): Inimigo {
+  const rota = rotaPara(nasce, posto);
+  return { id, pos: nasce, rota, estado: rota.length ? 'correr' : 'mirar', vida: chefe ? VIDA_CHEFE : 100, giro: 0, tempo: 0, gatilho: REACAO * vigor.reacao, rajada: chefe ? 8 : 3, cego: 0, vigor, chefe, etapa: 0 };
 }
 
 export type Acerto = 'cabeca' | 'corpo';
@@ -180,18 +219,26 @@ export const DANO: Readonly<Record<Acerto, number>> = { cabeca: 100, corpo: 35 }
 /** Onde o tiro pega: cabeça e três esferas do tronco às pernas, que seguem o corpo de perto. */
 export function acertar(o: Ponto, d: Ponto, i: Inimigo): { parte: Acerto; distancia: number } | null {
   if (i.estado === 'morto') return null;
-  const em = (y: number): Ponto => ({ x: i.pos.x, y: i.pos.y + y, z: i.pos.z });
-  const cabeca = raioEsfera(o, d, em(ALTURA_CABECA), 0.15);
-  const corpo = Math.min(raioEsfera(o, d, em(1.22), 0.27), raioEsfera(o, d, em(0.86), 0.25), raioEsfera(o, d, em(0.42), 0.23));
+  const [porte, largo] = i.chefe ? [PORTE_CHEFE, 1.35] : [1, 1];
+  const bola = (y: number, raio: number): number => raioEsfera(o, d, { x: i.pos.x, y: i.pos.y + y * porte, z: i.pos.z }, raio);
+  const cabeca = bola(ALTURA_CABECA, 0.15 * porte);
+  const corpo = Math.min(bola(1.22, 0.27 * largo), bola(0.86, 0.25 * largo), bola(0.42, 0.23 * largo));
   if (cabeca === Infinity && corpo === Infinity) return null;
   return cabeca <= corpo ? { parte: 'cabeca', distancia: cabeca } : { parte: 'corpo', distancia: corpo };
 }
 
-export function atingir(i: Inimigo, parte: Acerto): Inimigo {
-  if (i.estado === 'morto') return i;
-  const vida = i.vida - DANO[parte];
-  return vida <= 0 ? { ...i, vida: 0, estado: 'morto', tempo: 0, rota: [] } : { ...i, vida, estado: 'atingido', tempo: 0 };
+function machucar(i: Inimigo, dano: number): Inimigo {
+  if (i.estado === 'morto' || dano <= 0) return i;
+  const vida = Math.max(0, i.vida - dano);
+  if (vida === 0) return { ...i, vida, estado: 'morto', tempo: 0, rota: [] };
+  if (!i.chefe) return { ...i, vida, estado: 'atingido', tempo: 0 };
+  // O chefão aguenta os tiros sem parar; só a mudança de etapa o abala, e ele troca de lugar.
+  const etapa = Math.min(ETAPAS_CHEFE - 1, Math.floor((1 - vida / VIDA_CHEFE) * ETAPAS_CHEFE));
+  if (etapa === i.etapa) return { ...i, vida };
+  return { ...i, vida, etapa, estado: 'atingido', tempo: 0, rota: rotaDoChefe(i.pos, etapa) };
 }
+
+export const atingir = (i: Inimigo, parte: Acerto): Inimigo => machucar(i, DANO[parte]);
 
 const girar = (de: number, para: number, quanto: number): number => {
   const falta = Math.atan2(Math.sin(para - de), Math.cos(para - de));
@@ -203,12 +250,20 @@ export interface PassoInimigo {
   readonly atirou: boolean;
 }
 
+/** Sem ver o jogador por este tempo, vai atrás dele: ninguém fica esquecido numa esquina. */
+const PACIENCIA = 9;
+function rotaDeCaca(de: Ponto, olho: Ponto): readonly Ponto[] {
+  const falta = de.z - olho.z;
+  const z = olho.z + Math.sign(falta || 1) * (Math.abs(falta) > 9 ? 8 : 3);
+  return rotaPara(de, { x: 0, y: chao(z), z });
+}
+
 export function passarInimigo(i: Inimigo, olho: Ponto, caixas: readonly Caixa[], acaso: () => number, dt: number): PassoInimigo {
   const tempo = i.tempo + dt;
   const parado = (inimigo: Inimigo): PassoInimigo => ({ inimigo, atirou: false });
   if (i.estado === 'morto') return parado({ ...i, tempo });
   if (i.estado === 'atingido') {
-    if (tempo < TEMPO_ATINGIDO) return parado({ ...i, tempo });
+    if (tempo < (i.chefe ? TEMPO_ABALO : TEMPO_ATINGIDO)) return parado({ ...i, tempo });
     return parado({ ...i, tempo: 0, estado: i.rota.length ? 'correr' : 'mirar', gatilho: Math.max(i.gatilho, 0.35) });
   }
   const [destino, ...resto] = i.rota;
@@ -225,14 +280,20 @@ export function passarInimigo(i: Inimigo, olho: Ponto, caixas: readonly Caixa[],
   }
   const giro = girar(i.giro, Math.atan2(olho.x - i.pos.x, olho.z - i.pos.z), dt * 7);
   const boca: Ponto = { ...i.pos, y: i.pos.y + 1.4 };
-  if (!enxerga(boca, olho, caixas)) return parado({ ...i, tempo, giro, gatilho: Math.max(i.gatilho, REACAO * 0.6) });
+  if (!enxerga(boca, olho, caixas)) {
+    if (i.cego > PACIENCIA) {
+      const rota = rotaDeCaca(i.pos, olho);
+      return parado({ ...i, tempo: 0, giro, cego: 0, estado: rota.length ? 'correr' : 'mirar', rota });
+    }
+    return parado({ ...i, tempo, giro, cego: i.cego + dt, gatilho: Math.max(i.gatilho, REACAO * 0.6 * i.vigor.reacao) });
+  }
   const gatilho = i.gatilho - dt;
-  if (gatilho > 0) return parado({ ...i, tempo, giro, gatilho });
-  const acabou = i.rajada <= 1;
-  return {
-    atirou: true,
-    inimigo: { ...i, tempo, giro, rajada: acabou ? 2 + Math.floor(acaso() * 4) : i.rajada - 1, gatilho: acabou ? 1 + acaso() * 1.3 : 0.12 },
-  };
+  if (gatilho > 0) return parado({ ...i, tempo, giro, gatilho, cego: 0 });
+  if (i.rajada > 1) return { atirou: true, inimigo: { ...i, tempo, giro, rajada: i.rajada - 1, gatilho: 0.12 } };
+  if (!i.chefe) return { atirou: true, inimigo: { ...i, tempo, giro, rajada: 2 + Math.floor(acaso() * 4), gatilho: (1 + acaso() * 1.3) * i.vigor.folga } };
+  // Rajada longa, pausa para o jogador responder e, às vezes, outro lugar.
+  const rota = acaso() < 0.35 ? rotaDoChefe(i.pos, Math.floor(acaso() * POSTOS_CHEFE.length)) : [];
+  return { atirou: true, inimigo: { ...i, tempo, giro, rota, estado: rota.length ? 'correr' : 'mirar', rajada: 8 + i.etapa * 2 + Math.floor(acaso() * 4), gatilho: 2 - i.etapa * 0.3 } };
 }
 
 /** Chance de um tiro inimigo acertar: cai com a distância, com a corrida e com o jogador agachado. */
@@ -249,11 +310,11 @@ export interface Setor {
   readonly nome: string;
   /** O setor começa quando o jogador passa deste z. */
   readonly gatilho: number;
-  readonly chegadas: readonly { readonly apos: number; readonly nasce: readonly [number, number]; readonly posto: readonly [number, number] }[];
+  readonly chegadas: readonly { readonly apos: number; readonly nasce: readonly [number, number]; readonly posto: readonly [number, number]; readonly chefe?: boolean }[];
 }
 
 /** Os becos por onde eles chegam, fora da vista de quem sobe. */
-const BECO = { pracaE: [-7, -20], pracaD: [7, -20], altoE: [-7, -47], altoD: [7, -47] } as const;
+export const BECO = { pracaE: [-7, -20], pracaD: [7, -20], altoE: [-7, -47], altoD: [7, -47] } as const;
 
 export const SETORES: readonly Setor[] = [
   {
@@ -296,16 +357,14 @@ export interface Missao {
 }
 
 export const novaMissao = (): Missao => ({ setor: 0, tempo: 0, enviados: 0, ativo: false });
-export const total = SETORES.reduce((n, s) => n + s.chegadas.length, 0);
-
 export interface PassoMissao {
   readonly missao: Missao;
-  readonly nascem: readonly { readonly nasce: Ponto; readonly posto: Ponto }[];
+  readonly nascem: readonly { readonly nasce: Ponto; readonly posto: Ponto; readonly chefe: boolean }[];
   readonly evento: 'comecou' | 'limpou' | 'venceu' | null;
 }
 
-export function passarMissao(m: Missao, z: number, vivos: number, dt: number): PassoMissao {
-  const setor = SETORES[m.setor];
+export function passarMissao(m: Missao, z: number, vivos: number, dt: number, setores: readonly Setor[] = SETORES): PassoMissao {
+  const setor = setores[m.setor];
   if (!setor) return { missao: m, nascem: [], evento: null };
   if (!m.ativo) {
     if (z > setor.gatilho) return { missao: m, nascem: [], evento: null };
@@ -314,10 +373,10 @@ export function passarMissao(m: Missao, z: number, vivos: number, dt: number): P
   const tempo = m.tempo + dt;
   const prontos = setor.chegadas.slice(m.enviados).filter((c) => c.apos <= tempo);
   const ponto = ([x, zz]: readonly [number, number]): Ponto => ({ x, y: chao(zz), z: zz });
-  const nascem = prontos.map((c) => ({ nasce: ponto(c.nasce), posto: ponto(c.posto) }));
+  const nascem = prontos.map((c) => ({ nasce: ponto(c.nasce), posto: ponto(c.posto), chefe: c.chefe === true }));
   const enviados = m.enviados + prontos.length;
   if (enviados === setor.chegadas.length && !nascem.length && vivos === 0) {
-    const ultimo = m.setor === SETORES.length - 1;
+    const ultimo = m.setor === setores.length - 1;
     return { missao: { setor: m.setor + 1, tempo: 0, enviados: 0, ativo: false }, nascem, evento: ultimo ? 'venceu' : 'limpou' };
   }
   return { missao: { ...m, tempo, enviados }, nascem, evento: null };
@@ -359,10 +418,10 @@ export function estourar(botijoes: readonly Botijao[], qual: number): { readonly
   return { botijoes: botijoes.map((b, n) => (foram.has(n) ? { ...b, inteiro: false } : b)), centros: [...foram].flatMap((n) => botijoes[n]?.pos ?? []) };
 }
 
+/** Um botijão perto do chefão vale por uns dez tiros. */
+const EXPLOSAO_NO_CHEFE = 3;
+
 /** A explosão tira a vida de uma vez; quem sobra fica atordoado, como em um tiro. */
 export function explodirInimigo(i: Inimigo, centro: Ponto): Inimigo {
-  const dano = danoDaExplosao(centro, i.pos);
-  if (i.estado === 'morto' || dano === 0) return i;
-  const vida = Math.max(0, i.vida - dano);
-  return vida === 0 ? { ...i, vida, estado: 'morto', tempo: 0, rota: [] } : { ...i, vida, estado: 'atingido', tempo: 0 };
+  return machucar(i, danoDaExplosao(centro, i.pos) * (i.chefe ? EXPLOSAO_NO_CHEFE : 1));
 }

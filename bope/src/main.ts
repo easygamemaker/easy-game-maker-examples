@@ -7,14 +7,15 @@ import { criarEfeitos, vetor } from './efeitos';
 import { criarClarao } from './fogo';
 import { construirMorro } from './morro';
 import { criarPaletas } from './materiais';
-import { FASES, FASE_FINAL, LOOK_NEUTRO, LOOK_REAL, NEVOA, criarLuz } from './niveis';
+import { FASES, FASE_FINAL, LOOK_NEUTRO, NEVOA, criarLuz } from './niveis';
 import { aliviar, desenhaPorCpu, nomeDaPlaca, placaModesta } from './placa';
 import { criarTela } from './tela';
 import {
-  DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, RAIO_JOGADOR, SETORES, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
-  maisPerto, novaMissao, novosBotijoes, novoFuzil, novoInimigo, novoJogador, passarFuzil, passarInimigo, passarJogador, passarMissao,
-  podeAtirar, podeRecarregar, raioCaixa, recarregar, sorteio, total, type Inimigo, type Ponto,
+  DANO_CHEFE, DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, PENTE, PORTE_CHEFE, RAIO_JOGADOR, VIDA_CHEFE, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
+  maisPerto, municiar, novaMissao, novosBotijoes, novoFuzil, novoInimigo, novoJogador, passarFuzil, passarInimigo, passarJogador, passarMissao,
+  podeAtirar, podeRecarregar, raioCaixa, recarregar, sorteio, type Inimigo, type Ponto,
 } from './logica';
+import { TURNOS, alvosDe, type Turno } from './turnos';
 
 const busca = new URLSearchParams(location.search);
 const FOV = 74;
@@ -52,7 +53,7 @@ game.engine.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 const morro = construirMorro(modesta);
 game.add(morro.grupo);
-const luz = criarLuz(game);
+const luz = criarLuz(game, !leve);
 const paletas = criarPaletas(Math.min(modesta ? 2 : 16, game.renderer.capabilities.getMaxAnisotropy()), { leve, modesta });
 const efeitos = criarEfeitos(game);
 let botijoes = novosBotijoes();
@@ -77,6 +78,12 @@ const olhoDaArma = new THREE.PerspectiveCamera(54, 16 / 9, 0.01, 10);
 const solDaArma = new THREE.DirectionalLight('#ffffff', 0);
 const claraoNaArma = new THREE.PointLight('#ffb066', 0, 3);
 const luzPlana = new THREE.HemisphereLight('#eef3f7', '#77726b', 2.6);
+/** À noite a lanterna do fuzil ilumina o que está à frente. */
+const lanterna = new THREE.SpotLight('#dfe9ff', 20, 42, 0.5, 0.8, 0.85);
+lanterna.position.set(0.16, -0.12, 0);
+lanterna.target.position.set(0, 0, -10);
+lanterna.visible = false;
+game.camera.add(lanterna, lanterna.target);
 cenaDaArma.add(olhoDaArma, solDaArma, solDaArma.target, claraoNaArma, luzPlana);
 
 const look = createFilmLook(game.engine, { quality: leve ? 'off' : 'on', antialias: 'fxaa', heightFog: { ...NEVOA, sun: luz.ceu.sun }, overlay: { scene: cenaDaArma, camera: olhoDaArma } });
@@ -95,6 +102,11 @@ let jogando = false;
 const FASE_LEVE = 1;
 let faseAtual = FASE_FINAL;
 let abatidos = 0;
+let turno = 0;
+/** Troca de fase em andamento: segundos desde que a tela começou a escurecer. */
+let passagem: { tempo: number; trocou: boolean; pronta: boolean } | null = null;
+/** Segundos até a tela de vitória, para a queda do último ser vista. */
+let despedida = 0;
 let agachar = 0;
 let passoAnterior = 0;
 let exposto = 1;
@@ -114,6 +126,7 @@ game.add(luzDoTiro);
 interface Pecas {
   readonly fuzil: ReturnType<typeof criarFuzil>;
   readonly arma: ArmaViva;
+  readonly chefe: Boneco;
   novoBoneco(): Boneco;
 }
 let pecas: Pecas | null = null;
@@ -127,17 +140,25 @@ function mudarFase(n: number): void {
   // No modo leve a fase escolhida na carga não muda: os materiais dela foram trocados pelos simples.
   if (!fase || (leve && jogando)) return;
   faseAtual = n;
+  vestirFase();
+}
+
+function vestirFase(): void {
+  const fase = FASES[faseAtual] ?? FASES[0];
   morro.vestir(paletas[fase.acabamento], fase.detalhe);
   luz.aplicar(fase);
-  look.set(fase.sol ? LOOK_REAL : LOOK_NEUTRO);
-  look.setFog({ density: fase.nevoa ? NEVOA.density : 0 });
+  look.set(fase.sol ? luz.hora.look : LOOK_NEUTRO);
+  look.setFog({ ...luz.hora.nevoa, density: fase.nevoa ? luz.hora.nevoa.density : 0 });
+  lanterna.visible = luz.hora.escuro && fase.sol;
   cenaDaArma.environment = game.scene.environment;
-  cenaDaArma.environmentIntensity = 0.9;
+  cenaDaArma.environmentIntensity = luz.hora.escuro ? 0.5 : 0.9;
   luzPlana.visible = !fase.sol;
   pecas?.fuzil.fase(fase);
   vistaBotijoes.fase(fase);
-  for (const b of [...bonecos.values(), ...reserva]) b.fase(fase);
-  tela.fase(n);
+  for (const b of [...bonecos.values(), ...reserva, ...(pecas ? [pecas.chefe] : [])]) b.fase(fase);
+  tela.fase(faseAtual);
+  // Vestir devolve os materiais realistas: sem placa, troca de novo pelos simples.
+  if (leve) aliviar(game.scene, cenaDaArma);
 }
 
 // --- Som ----------------------------------------------------------------------------------
@@ -208,10 +229,7 @@ function dispararFuzil(): void {
     efeitos.acerto(fim, frente);
     somEm('acerto', i.pos, 0.4);
     tela.acerto(depois.estado === 'morto');
-    if (depois.estado === 'morto') {
-      abatidos += 1;
-      somEm('queda', i.pos, 0.55);
-    }
+    aoFerir(i, depois);
   } else if (parede < ALCANCE) {
     const n = normalNa(plano(fim));
     efeitos.impacto(fim, n);
@@ -244,11 +262,12 @@ function explodir(qual: number): void {
   for (const centro of r.centros) {
     const p = vetor(centro).setY(centro.y + 0.3);
     efeitos.explosao(p);
-    const antes = inimigos.filter((i) => i.estado === 'morto').length;
-    inimigos = inimigos.map((i) => explodirInimigo(i, centro));
-    const mortos = inimigos.filter((i) => i.estado === 'morto').length - antes;
-    abatidos += mortos;
-    if (mortos) tela.acerto(true);
+    const antes = inimigos;
+    inimigos = antes.map((i) => explodirInimigo(i, centro));
+    const depois = inimigos;
+    const caidos = abatidos;
+    antes.forEach((i, n) => aoFerir(i, depois[n] ?? i));
+    if (abatidos > caidos) tela.acerto(true);
     const pes = { ...plano(corpo.position), y: chao(corpo.position.z) };
     jogador = ferir(jogador, danoDaExplosao(centro, pes));
     const longe = p.distanceTo(olho);
@@ -264,11 +283,30 @@ function explodir(qual: number): void {
 
 // --- Inimigos -----------------------------------------------------------------------------
 
-function nascer(nasce: Ponto, posto: Ponto): void {
+const oTurno = (): Turno => TURNOS[turno] ?? (TURNOS[0] as Turno);
+
+/** O que vem depois de um acerto: contar a queda, recolher munição e chamar os reforços do chefão. */
+function aoFerir(antes: Inimigo, depois: Inimigo): void {
+  if (antes.estado !== 'morto' && depois.estado === 'morto') {
+    abatidos += 1;
+    fuzil = municiar(fuzil, 10);
+    somEm('queda', depois.pos, depois.chefe ? 1 : 0.55);
+    if (depois.chefe) tela.objetivo('O Alemão caiu. Limpe o alto');
+    return;
+  }
+  if (depois.etapa === antes.etapa) return;
+  somEm('grito', depois.pos, 1.5);
+  fuzil = municiar(fuzil, PENTE);
+  for (let e = antes.etapa; e < depois.etapa; e++)
+    for (const { nasce: [x, z], posto: [px, pz] } of oTurno().reforcos[e] ?? []) nascer({ x, y: chao(z), z }, { x: px, y: chao(pz), z: pz });
+}
+
+function nascer(nasce: Ponto, posto: Ponto, chefe = false): void {
   if (!pecas) return;
-  const i = novoInimigo(proximoId++, nasce, posto);
+  const i = novoInimigo(proximoId++, nasce, posto, { vigor: oTurno().vigor, chefe });
   inimigos = [...inimigos, i];
-  const b = reserva.pop() ?? pecas.novoBoneco();
+  if (chefe) somEm('grito', nasce, 1.8);
+  const b = chefe ? pecas.chefe : (reserva.pop() ?? pecas.novoBoneco());
   b.reiniciar();
   b.raiz.visible = true;
   b.fase(FASES[faseAtual] ?? FASES[0]);
@@ -280,7 +318,7 @@ function atirarNoJogador(i: Inimigo): void {
   if (!b) return;
   const de = b.boca.getWorldPosition(new THREE.Vector3());
   const { distancia } = direcao(plano(de), plano(olho));
-  const acertou = acaso() < chanceDeAcerto(distancia, corpo.velocity.length() > 4.5, agachar > 0.5);
+  const acertou = acaso() < chanceDeAcerto(distancia, corpo.velocity.length() > 4.5, agachar > 0.5) * i.vigor.pontaria;
   const erro = acertou ? 0 : 0.5 + acaso() * 0.8;
   const lado = acaso() < 0.5 ? -1 : 1;
   const para = olho.clone().addScaledVector(direita, lado * erro);
@@ -299,7 +337,7 @@ function atirarNoJogador(i: Inimigo): void {
     game.audio.play('zunido', { gain: 0.3, vary: 0.1, pan: lado * 0.7 });
     return;
   }
-  jogador = ferir(jogador, DANO_INIMIGO);
+  jogador = ferir(jogador, i.chefe ? DANO_CHEFE : DANO_INIMIGO);
   tremor.add(0.03);
   pecas?.arma.tranco(0.5, lado);
   recuo.lado.impulse(lado * 0.6);
@@ -311,7 +349,7 @@ function atirarNoJogador(i: Inimigo): void {
 function reiniciar(z = 8, semente = 7): void {
   for (const b of bonecos.values()) {
     b.raiz.visible = false;
-    reserva.push(b);
+    if (b !== pecas?.chefe) reserva.push(b);
   }
   bonecos.clear();
   inimigos = [];
@@ -328,7 +366,57 @@ function reiniciar(z = 8, semente = 7): void {
   corpo.velocity.set(0, 0, 0);
   controle.setLook(0, 0.02);
   efeitos.limpar();
-  tela.objetivo(SETORES[0]?.nome ?? '');
+  despedida = 0;
+  tela.chefe(null);
+  tela.objetivo(oTurno().setores[0]?.nome ?? '');
+}
+
+/** Põe o morro na hora do dia da fase `n`. */
+function mudarTurno(n: number): void {
+  turno = n;
+  luz.mudarHora(n);
+  vestirFase();
+  const t = oTurno();
+  tela.turno(`Fase ${n + 1} de ${TURNOS.length} · ${t.nome}`, t.hora);
+}
+
+function seguirPara(n: number): void {
+  const t = TURNOS[n];
+  if (!t) return;
+  passagem = { tempo: 0, trocou: false, pronta: false };
+  tela.chefe(null);
+  tela.passagem({ acima: `Fase ${n + 1} de ${TURNOS.length}`, nome: t.nome, resumo: t.resumo });
+}
+
+/** Com a tela coberta, põe um inimigo e o chefão na frente da câmera: a placa os prepara antes da luta. */
+function posar(sim: boolean): void {
+  const modelos = [reserva.at(-1), pecas?.chefe];
+  modelos.forEach((b, n) => {
+    if (!b) return;
+    b.raiz.visible = sim;
+    if (sim) b.raiz.position.set(n - 0.5, chao(4), 4);
+  });
+}
+
+const ESCURECE = 0.9;
+const LEITURA = 3.4;
+/** Escurece, troca a hora do dia com a tela coberta e só clareia com tudo preparado na placa. */
+function passarPassagem(dt: number): void {
+  if (!passagem) return;
+  const p = passagem;
+  p.tempo += dt;
+  if (!p.trocou && p.tempo >= ESCURECE) {
+    p.trocou = true;
+    mudarTurno(turno + 1);
+    reiniciar();
+    posar(true);
+    const preparar = emEnsaio ? Promise.resolve() : game.renderer.compileAsync(game.scene, game.camera);
+    void Promise.resolve(preparar).catch((e: unknown) => console.warn('preparo', e)).then(() => (p.pronta = true));
+  }
+  if (p.tempo < LEITURA || !(p.pronta || emEnsaio)) return;
+  passagem = null;
+  posar(false);
+  tela.passagem(null);
 }
 
 let vento: unknown;
@@ -350,6 +438,8 @@ function soprarVento(): void {
 
 function comecar(): void {
   if (jogando) return;
+  if (venceuTudo) mudarTurno(0);
+  venceuTudo = false;
   reiniciar();
   jogando = true;
   tela.jogando();
@@ -358,12 +448,15 @@ function comecar(): void {
   soprarVento();
 }
 
+let venceuTudo = false;
 function acabar(venceu: boolean): void {
   jogando = false;
+  venceuTudo = venceu;
   calarVento();
   if (leve) game.engine.stop();
   game.input.exitPointerLock();
-  tela.fim(venceu ? 'Morro limpo' : 'Você caiu', `${abatidos} de ${total} alvos em ${Math.floor(tempo / 60)}min${String(Math.floor(tempo % 60)).padStart(2, '0')}s.`);
+  const placar = `${abatidos} de ${alvosDe(oTurno())} alvos em ${Math.floor(tempo / 60)}min${String(Math.floor(tempo % 60)).padStart(2, '0')}s.`;
+  tela.fim(venceu ? 'Morro limpo' : 'Você caiu', venceu ? `O Alemão caiu. ${placar}` : `Fase ${turno + 1}, ${oTurno().nome}: ${placar}`, venceu ? 'Jogar de novo' : `Tentar a fase ${turno + 1} de novo`);
 }
 
 function passoFixo(): void {
@@ -372,13 +465,23 @@ function passoFixo(): void {
   tempo += PASSO;
   jogador = passarJogador(jogador, PASSO);
   fuzil = passarFuzil(fuzil, PASSO);
+  // Sem nenhuma bala a fase não teria saída: resta sempre um pente.
+  if (fuzil.pente === 0 && fuzil.reserva === 0) fuzil = municiar(fuzil, PENTE);
+  if (despedida > 0) {
+    despedida -= PASSO;
+    if (despedida <= 0) return acabar(true);
+  }
   const vivos = inimigos.filter((i) => i.estado !== 'morto').length;
-  const m = passarMissao(missao, corpo.position.z, vivos, PASSO);
+  const m = passarMissao(missao, corpo.position.z, vivos, PASSO, oTurno().setores);
   missao = m.missao;
-  for (const n of m.nascem) nascer(n.nasce, n.posto);
-  if (m.evento === 'comecou') tela.objetivo(SETORES[missao.setor]?.nome ?? '');
-  if (m.evento === 'limpou') tela.objetivo('Limpo. Continue subindo');
-  if (m.evento === 'venceu') return acabar(true);
+  for (const n of m.nascem) nascer(n.nasce, n.posto, n.chefe);
+  if (m.evento === 'comecou') tela.objetivo(oTurno().setores[missao.setor]?.nome ?? '');
+  if (m.evento === 'limpou') tela.objetivo('Limpo. Siga em frente, morro acima');
+  if (m.evento === 'venceu') {
+    tela.objetivo('Morro limpo');
+    if (turno < TURNOS.length - 1) return seguirPara(turno + 1);
+    despedida = 2.8;
+  }
 
   const visto = plano(olho);
   const atiradores: Inimigo[] = [];
@@ -388,6 +491,8 @@ function passoFixo(): void {
     return p.inimigo;
   });
   for (const i of atiradores) atirarNoJogador(i);
+  const chefao = inimigos.find((i) => i.chefe && i.estado !== 'morto');
+  tela.chefe(chefao ? chefao.vida / VIDA_CHEFE : null);
   if (jogador.vida <= 0) acabar(false);
 }
 
@@ -510,15 +615,16 @@ game.onUpdate((dt) => {
   }
   if (!game.input.down('fire')) soltar = false;
   segurarAgachado();
-  if (!jogando) corpo.velocity.set(0, 0, 0);
+  passarPassagem(dt);
+  if (!jogando || passagem) corpo.velocity.set(0, 0, 0);
   mundo.step(dt);
   corpo.position.z = math.clamp(corpo.position.z, -55, 10);
   moverOlho(dt);
   luzDoTiro.intensity = Math.max(0, luzDoTiro.intensity - dt * apaga);
   if (luzDoTiro.intensity === 0) look.glowFog(olho, { intensity: 0 });
-  if (jogando) {
-    for (resto += dt; jogando && resto >= PASSO - 1e-6; resto -= PASSO) passoFixo();
-    if (jogando) usarFuzil();
+  if (jogando && !passagem) {
+    for (resto += dt; jogando && !passagem && resto >= PASSO - 1e-6; resto -= PASSO) passoFixo();
+    if (jogando && !passagem) usarFuzil();
     if (Math.floor(pecas.arma.andado / 1.55) !== passoAnterior) {
       passoAnterior = Math.floor(pecas.arma.andado / 1.55);
       som('passo', corpo.velocity.length() > 4.5 ? 0.3 : 0.16, 0.12);
@@ -527,38 +633,48 @@ game.onUpdate((dt) => {
   moverArma(dt);
   mostrarInimigos(dt);
   efeitos.passar(dt, chao);
-  const aviso = fuzil.recarga > 0 ? 'Recarregando' : fuzil.pente === 0 && fuzil.reserva === 0 ? 'Sem munição' : '';
+  const aviso = fuzil.recarga > 0 ? 'Recarregando' : '';
   tela.passar(dt, fuzil, jogador, pecas.arma.mira, Math.min(1, corpo.velocity.length() / 6 + pecas.arma.clarao * 0.5), aviso);
 });
 
 // --- Carga --------------------------------------------------------------------------------
 
 async function carregar(): Promise<void> {
-  const [corpoIni, armaIni, meu] = await Promise.all([models.loadModel('./modelos/inimigo.glb'), models.loadModel('./modelos/arma.glb'), models.loadModel('./modelos/fuzil.glb')]);
+  const [corpoIni, corpoChefe, armaIni, meu] = await Promise.all([models.loadModel('./modelos/inimigo.glb'), models.loadModel('./modelos/alemao.glb'), models.loadModel('./modelos/arma.glb'), models.loadModel('./modelos/fuzil.glb')]);
   const naMao = criarFuzil(meu);
   olhoDaArma.add(naMao.raiz);
   claraoNaArma.position.set(0.1, -0.1, -0.8);
+  const montar = (modelo: typeof corpoIni, porte = 1): Boneco => {
+    const b = criarBoneco(modelo, armaIni, porte);
+    const clarao = criarClarao();
+    b.boca.add(clarao.sprite);
+    chamas.set(b, { clarao, vida: 0 });
+    game.add(b.raiz);
+    return b;
+  };
+  // O modelo do chefão chega com brilho de verniz: vira couro e tecido.
+  corpoChefe.scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.MeshStandardMaterial)) return;
+    o.material.roughness = 1.6;
+    o.material.metalness = 0.25;
+  });
+  const chefe = montar(corpoChefe, PORTE_CHEFE);
+  chefe.raiz.visible = false;
   pecas = {
     fuzil: naMao,
+    chefe,
     arma: criarArma(naMao, olhoDaArma, claraoNaArma),
-    novoBoneco: () => {
-      const b = criarBoneco(corpoIni, armaIni);
-      const clarao = criarClarao();
-      b.boca.add(clarao.sprite);
-      chamas.set(b, { clarao, vida: 0 });
-      game.add(b.raiz);
-      return b;
-    },
+    novoBoneco: () => montar(corpoIni),
   };
   // Os corpos de todos os setores nascem agora, para nenhum quadro do tiroteio pagar por eles.
-  for (let i = 0; i < total; i++) {
+  for (let i = 0; i < Math.max(...TURNOS.map(alvosDe)); i++) {
     const b = pecas.novoBoneco();
     b.raiz.visible = false;
     reserva.push(b);
   }
   mudarFase(leve ? FASE_LEVE : Number(busca.get('fase') ?? FASE_FINAL));
+  mudarTurno(math.clamp(Number(busca.get('turno') ?? 1) - 1, 0, TURNOS.length - 1));
   reiniciar();
-  if (leve) aliviar(game.scene, cenaDaArma);
   await game.renderer.compileAsync(game.scene, game.camera);
   if (leve) game.engine.step(0);
   if (game.input.touch) return tela.erro('Este jogo precisa de teclado e mouse. Abra em um computador.', 'Só no computador');
@@ -579,7 +695,7 @@ let sonsPedidos = false;
 async function carregarSons(): Promise<void> {
   if (sonsPedidos) return;
   sonsPedidos = true;
-  const nomes = ['tiro', 'tiro_longe', 'recarga', 'vazio', 'impacto', 'acerto', 'queda', 'passo', 'zunido', 'dano', 'ambiente', 'explosao', 'capsula'];
+  const nomes = ['tiro', 'tiro_longe', 'recarga', 'vazio', 'impacto', 'acerto', 'queda', 'passo', 'zunido', 'dano', 'ambiente', 'explosao', 'capsula', 'grito'];
   await game.audio.load(Object.fromEntries(nomes.map((n) => [n, `./som/${n}.mp3`])));
 }
 
@@ -597,8 +713,9 @@ const ensaio = {
   corpo,
   controle,
   mudarFase,
+  mudarTurno,
   comecar,
-  estado: () => ({ jogando, vida: jogador.vida, pente: fuzil.pente, abatidos, setor: missao.setor, inimigos, z: corpo.position.z, fase: faseAtual, mira: pecas?.arma.mira ?? 0, botijoes }),
+  estado: () => ({ jogando, vida: jogador.vida, pente: fuzil.pente, abatidos, turno, passando: passagem !== null, venceuTudo, setor: missao.setor, inimigos, z: corpo.position.z, fase: faseAtual, mira: pecas?.arma.mira ?? 0, botijoes }),
   parar(z: number, semente: number): void {
     game.engine.stop();
     emEnsaio = true;
@@ -607,8 +724,8 @@ const ensaio = {
     jogando = true;
     tela.jogando();
   },
-  por(x: number, z: number): void {
-    nascer({ x, y: chao(z), z }, { x, y: chao(z), z });
+  por(x: number, z: number, chefe = false): void {
+    nascer({ x, y: chao(z), z }, { x, y: chao(z), z }, chefe);
   },
   explodir,
   missaoEm(setor: number): void {

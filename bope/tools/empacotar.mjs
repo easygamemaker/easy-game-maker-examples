@@ -51,14 +51,14 @@ async function modelo(nome, lado) {
 }
 
 /** Um corpo só com todas as animações, em vez de uma cópia do corpo por animação. */
-async function inimigo() {
-  const doc = await io.read(arquivo('corpo-animado', 'rigged_character_glb'));
+async function corpo(nome, de0, lado = 1024) {
+  const doc = await io.read(arquivo(de0, 'rigged_character_glb'));
   doc.getRoot().listAnimations().forEach((a) => a.dispose());
   const nos = new Map(doc.getRoot().listNodes().map((n) => [n.getName(), n]));
   const buffer = doc.getRoot().listBuffers()[0];
   const clipes = { andar: 'animations_0_animation_glb', correr: 'animations_1_animation_glb', atingido: 'animations_2_animation_glb', cair: 'animations_3_animation_glb', cair2: 'animations_4_animation_glb' };
   for (const [nome, trecho] of Object.entries(clipes)) {
-    const de = await io.read(arquivo('corpo-animado', trecho));
+    const de = await io.read(arquivo(de0, trecho));
     const [origem] = de.getRoot().listAnimations();
     const clipe = doc.createAnimation(nome);
     for (const canal of origem.listChannels()) {
@@ -71,8 +71,8 @@ async function inimigo() {
     }
     console.log(`  ${nome}: ${clipe.listChannels().length} canais`);
   }
-  await enxugar(doc, 1024);
-  await io.write(join(PUBLICO, 'modelos', 'inimigo.glb'), doc);
+  await enxugar(doc, lado);
+  await io.write(join(PUBLICO, 'modelos', `${nome}.glb`), doc);
 }
 
 const PICO = -1.5;
@@ -102,6 +102,11 @@ function sons() {
   }
 }
 
+if (process.argv.includes('chefe')) {
+  await corpo('alemao', 'alemao-animado', 2048);
+  nivelar(arquivo('som-grito', '.mp3'), 'grito');
+  process.exit(0);
+}
 if (process.argv.includes('sons')) {
   sons();
   process.exit(0);
@@ -113,7 +118,7 @@ if (process.argv.includes('efeitos')) {
 }
 await folhas();
 const materiais = ['tijolo', 'reboco', 'concreto', 'chao', 'telha', 'porta'];
-await Promise.all([...materiais.map(material), modelo('fuzil', 2048), modelo('arma', 1024), inimigo()]);
+await Promise.all([...materiais.map(material), modelo('fuzil', 2048), modelo('arma', 1024), corpo('inimigo', 'corpo-animado'), corpo('alemao', 'alemao-animado', 2048)]);
 await sharp(join(CACHE, 'ver', 'horizonte.png')).resize(2560).webp({ quality: 86 }).toFile(join(PUBLICO, 'tex', 'horizonte.webp'));
 await sharp(join(CACHE, 'ver', 'cena.png')).resize(1280).webp({ quality: 80 }).toFile(join(PUBLICO, 'tex', 'abertura.webp'));
 sons();

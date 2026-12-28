@@ -1,4 +1,4 @@
-// Monta store/ (capa, ícone e capturas do Play) e o ícone da aba. Antes: gerar.mjs loja, filmar.mjs e fotografar.mjs em 1920x1080.
+// Monta store/ (capa, ícone e capturas do Play) e o ícone da aba. Antes: gerar.mjs loja, filmar.mjs e fotografar.mjs em 1920x1080 (dia/ com TURNO=2 e noite/ com TURNO=3).
 import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
 const [VER, FOTOS] = ['tools/.cache/ver', 'tools/.cache/fotos/loja'];
@@ -17,5 +17,5 @@ await sharp(limpa).resize(1600, 1200, { fit: 'cover' }).jpeg({ quality: 86 }).to
 const icone = sharp(`${VER}/loja-icone.png`).extract({ left: 240, top: 20, width: 1560, height: 1560 });
 await icone.clone().resize(512).png().toFile('store/icon.png');
 await icone.clone().resize(64).png().toFile('public/icone.png');
-const CAPTURAS = ['filme/quadros/064', 'filme/quadros/034', 'escada-5', 'filme/quadros/008', 'filme/quadros/072', 'alto-5'];
+const CAPTURAS = ['filme/quadros/064', 'filme/quadros/034', 'escada-5', 'filme/quadros/008', 'dia/praca-5', 'noite/retrato-5'];
 await Promise.all(CAPTURAS.map((n, i) => sharp(`${FOTOS}/${n}.jpg`).jpeg({ quality: 88 }).toFile(`store/screenshot-${i + 1}.jpg`)));

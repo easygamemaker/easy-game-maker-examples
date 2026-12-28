@@ -13,7 +13,13 @@ export interface Tela {
   /** Deixa só a foto na abertura: sem placa, tocar o vídeo pesa. */
   semVideo(): void;
   jogando(): void;
-  fim(titulo: string, resumo: string): void;
+  fim(titulo: string, resumo: string, botao: string): void;
+  /** Escurece e apresenta a próxima fase; sem texto, clareia. */
+  passagem(texto: { readonly acima: string; readonly nome: string; readonly resumo: string } | null): void;
+  /** Rótulo da fase no canto e a hora na abertura. */
+  turno(rotulo: string, hora: string): void;
+  /** Vida do chefão, de 0 a 1; nulo esconde a barra. */
+  chefe(vida: number | null): void;
   erro(texto: string, botao?: string): void;
   objetivo(texto: string): void;
   fase(n: number): void;
@@ -26,6 +32,8 @@ export function criarTela(): Tela {
   const [pente, reserva] = [municao.querySelector('b'), municao.querySelector('span')];
   let brilho = 0;
   let escrito = '';
+  let barra: number | null = null;
+  const [rotulo, nivel] = [pegar('turno'), pegar('fase')];
   return {
     pronta(aoEntrar): void {
       entrar.textContent = 'Começar';
@@ -42,14 +50,35 @@ export function criarTela(): Tela {
       jogo.hidden = false;
       abertura.querySelector('video')?.pause();
     },
-    fim(titulo, resumo): void {
+    passagem(texto): void {
+      const e = pegar('passagem');
+      e.classList.toggle('cobre', texto !== null);
+      if (!texto) return;
+      const [acima, nome, resumo] = [e.querySelector('p'), e.querySelector('h2'), e.querySelector('span')];
+      if (acima) acima.textContent = texto.acima;
+      if (nome) nome.textContent = texto.nome;
+      if (resumo) resumo.textContent = texto.resumo;
+    },
+    turno(texto, hora): void {
+      rotulo.textContent = texto;
+      const e = abertura.querySelector('.hora');
+      if (e) e.textContent = `${hora} · Zona Norte`;
+    },
+    chefe(vida): void {
+      if (vida === barra) return;
+      barra = vida;
+      const e = pegar('chefe');
+      e.hidden = vida === null;
+      e.style.setProperty('--vida', String(vida ?? 0));
+    },
+    fim(titulo, resumo, botao): void {
       abertura.hidden = false;
       jogo.hidden = true;
       void abertura.querySelector('video')?.play().catch(() => undefined);
       const h1 = abertura.querySelector('h1');
       if (h1) h1.textContent = titulo;
       pegar('resumo').textContent = resumo;
-      entrar.textContent = 'Jogar de novo';
+      entrar.textContent = botao;
     },
     erro(texto, botao = 'Não foi possível carregar'): void {
       pegar('resumo').textContent = texto;
@@ -59,7 +88,7 @@ export function criarTela(): Tela {
       pegar('objetivo').textContent = texto;
     },
     fase(n): void {
-      pegar('fase').textContent = n === FASES.length - 1 ? '' : `Fase ${n}: ${FASES[n]?.nome ?? ''}`;
+      nivel.textContent = n === FASES.length - 1 ? '' : `Realismo ${n}: ${FASES[n]?.nome ?? ''}`;
     },
     acerto(fatal): void {
       brilho = 1;
