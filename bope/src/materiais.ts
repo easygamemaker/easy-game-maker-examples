@@ -188,8 +188,11 @@ function criar(nome: Superficie, acabamento: Acabamento, nitidez: number): THREE
 
 export type Paleta = Readonly<Record<Superficie, THREE.MeshStandardMaterial>>;
 
-export function criarPaletas(nitidez: number): Readonly<Record<Acabamento, Paleta>> {
+/** No modo leve só existe o acabamento liso, e nenhuma foto é baixada. */
+export function criarPaletas(nitidez: number, leve = false): Readonly<Record<Acabamento, Paleta>> {
   const uma = (acabamento: Acabamento): Paleta =>
     Object.fromEntries((Object.keys(RECEITAS) as Superficie[]).map((n) => [n, criar(n, acabamento, nitidez)])) as Record<Superficie, THREE.MeshStandardMaterial>;
-  return { liso: uma('liso'), camadas: uma('camadas'), foto: uma('foto') };
+  const liso = uma('liso');
+  if (leve) return { liso, camadas: liso, foto: liso };
+  return { liso, camadas: uma('camadas'), foto: uma('foto') };
 }

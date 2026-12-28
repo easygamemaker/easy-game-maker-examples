@@ -38,6 +38,7 @@ npm run dev
 | `tools/gerar.mjs`, `tools/empacotar.mjs` | Geração (paga) e preparo dos arquivos |
 | `tools/jogar.mjs`, `tools/conferir.mjs` | Robô que joga a partida e conferência de pausa e controles |
 | `tools/portal.mjs` | Abre o jogo pronto como o Play faz, com e sem placa de vídeo |
+| `tools/provar.mjs` | Roda o testador automático do Play sobre o jogo pronto |
 | `tools/loja.mjs` | Capa, ícone e capturas da página do jogo |
 | `tools/filmar.mjs`, `tools/fotografar.mjs` | Filme e fotos para comparar |
 

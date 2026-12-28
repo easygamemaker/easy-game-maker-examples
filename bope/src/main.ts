@@ -8,7 +8,7 @@ import { criarClarao } from './fogo';
 import { construirMorro } from './morro';
 import { criarPaletas } from './materiais';
 import { FASES, FASE_FINAL, LOOK_NEUTRO, LOOK_REAL, NEVOA, criarLuz } from './niveis';
-import { criarModoLeve } from './placa';
+import { aliviar, desenhaPorCpu, nomeDaPlaca } from './placa';
 import { criarTela } from './tela';
 import {
   DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, RAIO_JOGADOR, SETORES, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
@@ -22,8 +22,11 @@ const FOV_MIRA = 48;
 const ALCANCE = 140;
 
 const tela = criarTela();
-const leve = criarModoLeve();
+const desenhista = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+/** Sem placa de vídeo: uma fase só, materiais simples, menos pontos e nada desenhado atrás da abertura. */
+const leve = desenhaPorCpu(nomeDaPlaca(desenhista));
 const game = createGame({
+  rendererFactory: () => desenhista,
   ...(leve ? { shadows: false, maxPixelRatio: 0.4 } : { quality: 'auto' as const }),
   background: '#aeb6bd',
   fov: FOV,
@@ -33,6 +36,10 @@ const game = createGame({
   exposure: 1,
   actions: { reload: ['KeyR'], mirar: ['Mouse2', 'KeyF'], crouch: ['KeyC'], restart: [] },
 });
+if (leve) {
+  game.engine.stop();
+  tela.semVideo();
+}
 game.engine.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // --- Mundo --------------------------------------------------------------------------------
@@ -40,7 +47,7 @@ game.engine.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 const morro = construirMorro();
 game.add(morro.grupo);
 const luz = criarLuz(game);
-const paletas = criarPaletas(Math.min(16, game.renderer.capabilities.getMaxAnisotropy()));
+const paletas = criarPaletas(Math.min(16, game.renderer.capabilities.getMaxAnisotropy()), leve);
 const efeitos = criarEfeitos(game);
 let botijoes = novosBotijoes();
 const vistaBotijoes = criarBotijoes(botijoes);
@@ -79,6 +86,7 @@ let proximoId = 1;
 let tempo = 0;
 let resto = 0;
 let jogando = false;
+const FASE_LEVE = 1;
 let faseAtual = FASE_FINAL;
 let abatidos = 0;
 let agachar = 0;
@@ -110,7 +118,8 @@ let apaga = 420;
 
 function mudarFase(n: number): void {
   const fase = FASES[n];
-  if (!fase) return;
+  // No modo leve a fase escolhida na carga não muda: os materiais dela foram trocados pelos simples.
+  if (!fase || (leve && jogando)) return;
   faseAtual = n;
   morro.vestir(paletas[fase.acabamento], fase.detalhe);
   luz.aplicar(fase);
@@ -328,18 +337,25 @@ function prenderMouse(): void {
   void Promise.resolve(game.engine.canvas.requestPointerLock()).catch(() => undefined);
 }
 
+function soprarVento(): void {
+  calarVento();
+  vento = game.audio.play('ambiente', { loop: true, gain: 0.14 });
+}
+
 function comecar(): void {
   if (jogando) return;
   reiniciar();
   jogando = true;
   tela.jogando();
+  if (leve) game.engine.start();
   if (!game.input.touch) prenderMouse();
-  vento = game.audio.play('ambiente', { loop: true, gain: 0.14 });
+  soprarVento();
 }
 
 function acabar(venceu: boolean): void {
   jogando = false;
   calarVento();
+  if (leve) game.engine.stop();
   game.input.exitPointerLock();
   tela.fim(venceu ? 'Morro limpo' : 'Você caiu', `${abatidos} de ${total} alvos em ${Math.floor(tempo / 60)}min${String(Math.floor(tempo % 60)).padStart(2, '0')}s.`);
 }
@@ -526,12 +542,29 @@ async function carregar(): Promise<void> {
     b.raiz.visible = false;
     reserva.push(b);
   }
-  mudarFase(Number(busca.get('fase') ?? (leve ? 1 : FASE_FINAL)));
+  mudarFase(leve ? FASE_LEVE : Number(busca.get('fase') ?? FASE_FINAL));
   reiniciar();
+  if (leve) aliviar(game.scene, cenaDaArma);
   await game.renderer.compileAsync(game.scene, game.camera);
+  if (leve) game.engine.step(0);
   if (game.input.touch) return tela.erro('Este jogo precisa de teclado e mouse. Abra em um computador.', 'Só no computador');
-  tela.pronta(comecar);
-  // Os sons chegam depois: sem eles o jogo funciona, só mais quieto.
+  // Sem placa, os sons esperam o clique, para a abertura aparecer antes.
+  tela.pronta(leve ? comecarLeve : comecar);
+  if (!leve) await carregarSons();
+}
+
+function comecarLeve(): void {
+  comecar();
+  carregarSons()
+    .then(() => jogando && soprarVento())
+    .catch((e: unknown) => console.warn('som', e));
+}
+
+/** Os sons chegam depois do resto: sem eles o jogo funciona, só mais quieto. */
+let sonsPedidos = false;
+async function carregarSons(): Promise<void> {
+  if (sonsPedidos) return;
+  sonsPedidos = true;
   const nomes = ['tiro', 'tiro_longe', 'recarga', 'vazio', 'impacto', 'acerto', 'queda', 'passo', 'zunido', 'dano', 'ambiente', 'explosao', 'capsula'];
   await game.audio.load(Object.fromEntries(nomes.map((n) => [n, `./som/${n}.mp3`])));
 }

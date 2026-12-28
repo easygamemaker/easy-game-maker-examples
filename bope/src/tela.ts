@@ -10,6 +10,8 @@ const pegar = (id: string): HTMLElement => {
 
 export interface Tela {
   pronta(aoEntrar: () => void): void;
+  /** Deixa só a foto na abertura: sem placa, tocar o vídeo pesa. */
+  semVideo(): void;
   jogando(): void;
   fim(titulo: string, resumo: string): void;
   erro(texto: string, botao?: string): void;
@@ -29,6 +31,11 @@ export function criarTela(): Tela {
       entrar.textContent = 'Começar';
       entrar.disabled = false;
       entrar.addEventListener('click', aoEntrar);
+    },
+    semVideo(): void {
+      const video = abertura.querySelector('video');
+      video?.removeAttribute('src');
+      video?.load();
     },
     jogando(): void {
       abertura.hidden = true;
