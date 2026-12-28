@@ -274,7 +274,15 @@ const RUA: readonly (readonly [lado: 1 | -1, frente: number, de: number, ate: nu
   [-1, 5, -48, -56, 1, 'reboco'], [1, 5, -48, -56, 1, 'reboco'],
 ];
 
-export function construirMorro(): Morro {
+const semCor = new THREE.MeshBasicMaterial({ colorWrite: false });
+/** Marca antes a distância de cada parede, para a placa não pintar as que ficam escondidas atrás de outra. */
+function soProfundidade(geometria: THREE.BufferGeometry): THREE.Mesh {
+  const malha = new THREE.Mesh(geometria, semCor);
+  malha.renderOrder = -5;
+  return malha;
+}
+
+export function construirMorro(profundidadeAntes = false): Morro {
   const acaso = sorteio(2026);
   const o = new Obra();
   chaoDoMorro(o);
@@ -297,6 +305,7 @@ export function construirMorro(): Morro {
     for (const g of geometrias) g.dispose();
     const malha = new THREE.Mesh(geometria);
     malha.castShadow = malha.receiveShadow = true;
+    if (profundidadeAntes) malha.add(soProfundidade(geometria));
     grupo.add(malha);
     return { malha, superficie, detalhe: detalhe === '1' };
   });

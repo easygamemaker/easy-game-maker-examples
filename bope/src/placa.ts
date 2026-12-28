@@ -3,6 +3,10 @@ import * as THREE from 'three';
 /** Verdadeiro nos programas que desenham com o processador, em computadores sem placa de vídeo para o navegador. */
 export const desenhaPorCpu = (placa: string): boolean => /swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa);
 
+/** Verdadeiro nas placas integradas, comuns em notebooks. Dentro do Play, o Chrome usa a integrada mesmo havendo outra melhor. */
+export const placaModesta = (placa: string): boolean =>
+  (/intel/i.test(placa) && !/\barc\b/i.test(placa)) || /radeon(\(tm\))? (vega \d+ )?graphics/i.test(placa);
+
 /** Quem desenha neste navegador. Pergunta ao desenhista do próprio jogo: abrir outro só para isso custa segundos sem placa. */
 export function nomeDaPlaca(renderer: THREE.WebGLRenderer): string {
   const gl = renderer.getContext();

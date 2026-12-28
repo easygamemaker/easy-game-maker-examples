@@ -8,7 +8,7 @@ import { criarClarao } from './fogo';
 import { construirMorro } from './morro';
 import { criarPaletas } from './materiais';
 import { FASES, FASE_FINAL, LOOK_NEUTRO, LOOK_REAL, NEVOA, criarLuz } from './niveis';
-import { aliviar, desenhaPorCpu, nomeDaPlaca } from './placa';
+import { aliviar, desenhaPorCpu, nomeDaPlaca, placaModesta } from './placa';
 import { criarTela } from './tela';
 import {
   DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, RAIO_JOGADOR, SETORES, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
@@ -24,10 +24,16 @@ const ALCANCE = 140;
 const tela = criarTela();
 const desenhista = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 /** Sem placa de vídeo: uma fase só, materiais simples, menos pontos e nada desenhado atrás da abertura. */
-const leve = desenhaPorCpu(nomeDaPlaca(desenhista));
+const placa = nomeDaPlaca(desenhista);
+const leve = desenhaPorCpu(placa);
+/** Placa integrada: menos pontos, manchas mais simples e sombras refeitas a cada três quadros. */
+const modesta = placaModesta(placa);
+const QUADROS_POR_SOMBRA = 3;
+/** Pontos por ponto da tela numa placa integrada: a cena completa a 60 quadros por segundo, um pouco menos nítida. */
+const PONTOS_MODESTA = 0.75;
 const game = createGame({
   rendererFactory: () => desenhista,
-  ...(leve ? { shadows: false, maxPixelRatio: 0.4 } : { quality: 'auto' as const }),
+  ...(leve ? { shadows: false, maxPixelRatio: 0.4 } : { quality: 'auto' as const, ...(modesta ? { maxPixelRatio: PONTOS_MODESTA } : {}) }),
   background: '#aeb6bd',
   fov: FOV,
   near: 0.06,
@@ -44,10 +50,10 @@ game.engine.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // --- Mundo --------------------------------------------------------------------------------
 
-const morro = construirMorro();
+const morro = construirMorro(modesta);
 game.add(morro.grupo);
 const luz = criarLuz(game);
-const paletas = criarPaletas(Math.min(16, game.renderer.capabilities.getMaxAnisotropy()), leve);
+const paletas = criarPaletas(Math.min(modesta ? 2 : 16, game.renderer.capabilities.getMaxAnisotropy()), { leve, modesta });
 const efeitos = criarEfeitos(game);
 let botijoes = novosBotijoes();
 const vistaBotijoes = criarBotijoes(botijoes);
@@ -485,6 +491,14 @@ function mostrarInimigos(dt: number): void {
 
 const teclas = FASES.map((_, n) => `fase${n}`);
 teclas.forEach((t, n) => game.input.bind(t, [`Digit${n}`, `Numpad${n}`]));
+
+if (modesta) {
+  let quadro = 0;
+  game.renderer.shadowMap.autoUpdate = false;
+  game.onUpdate(() => {
+    if (quadro++ % QUADROS_POR_SOMBRA === 0) game.renderer.shadowMap.needsUpdate = true;
+  });
+}
 
 game.onUpdate((dt) => {
   teclas.forEach((t, n) => game.input.pressed(t) && mudarFase(n));
