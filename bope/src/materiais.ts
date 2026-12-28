@@ -50,7 +50,11 @@ float ruido(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(acaso(i), acaso(i + vec2(1, 0)), f.x), mix(acaso(i + vec2(0, 1)), acaso(i + 1.0), f.x), f.y);
 }
+#ifdef MODESTA
+float nuvem(vec2 p) { return ruido(p * 1.6) * 0.8 + 0.1; }
+#else
 float nuvem(vec2 p) { return ruido(p) * 0.55 + ruido(p * 2.7 + 7.0) * 0.3 + ruido(p * 7.1 + 3.0) * 0.15; }
+#endif
 float pisoEm(float z) {
   ${alturaDoChao}
   return ${TRECHOS[TRECHOS.length - 1]?.y1.toFixed(2)};
@@ -141,7 +145,7 @@ function foto(nome: Superficie, qual: 'cor' | 'normal' | 'dados', nitidez: numbe
   return t;
 }
 
-function criar(nome: Superficie, acabamento: Acabamento, nitidez: number): THREE.MeshStandardMaterial {
+function criar(nome: Superficie, acabamento: Acabamento, nitidez: number, modesta: boolean): THREE.MeshStandardMaterial {
   const r = RECEITAS[nome];
   const material = new THREE.MeshStandardMaterial({
     color: r.cor,
@@ -166,7 +170,7 @@ function criar(nome: Superficie, acabamento: Acabamento, nitidez: number): THREE
       .replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\nvarying vec3 vFace;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFace = mat3(modelMatrix) * objectNormal;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n#define DESENHO ${r.desenho}\n${COMUM}\n${usaFoto ? FOTO : CAMADAS}`)
+      .replace('#include <common>', `#include <common>\n#define DESENHO ${r.desenho}\n${modesta ? '#define MODESTA\n' : ''}${COMUM}\n${usaFoto ? FOTO : CAMADAS}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -188,10 +192,10 @@ function criar(nome: Superficie, acabamento: Acabamento, nitidez: number): THREE
 
 export type Paleta = Readonly<Record<Superficie, THREE.MeshStandardMaterial>>;
 
-/** No modo leve só existe o acabamento liso, e nenhuma foto é baixada. */
-export function criarPaletas(nitidez: number, leve = false): Readonly<Record<Acabamento, Paleta>> {
+/** No modo leve só existe o acabamento liso, e nenhuma foto é baixada. Em placa modesta as manchas têm menos detalhe. */
+export function criarPaletas(nitidez: number, { leve = false, modesta = false } = {}): Readonly<Record<Acabamento, Paleta>> {
   const uma = (acabamento: Acabamento): Paleta =>
-    Object.fromEntries((Object.keys(RECEITAS) as Superficie[]).map((n) => [n, criar(n, acabamento, nitidez)])) as Record<Superficie, THREE.MeshStandardMaterial>;
+    Object.fromEntries((Object.keys(RECEITAS) as Superficie[]).map((n) => [n, criar(n, acabamento, nitidez, modesta)])) as Record<Superficie, THREE.MeshStandardMaterial>;
   const liso = uma('liso');
   if (leve) return { liso, camadas: liso, foto: liso };
   return { liso, camadas: uma('camadas'), foto: uma('foto') };
