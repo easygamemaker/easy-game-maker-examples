@@ -16,7 +16,7 @@ Os níveis mudam só a imagem: as regras são as mesmas em todos. Os botijões a
 
 ## Rodar
 
-Precisa do `easy-game-maker` 0.6.0 ou mais novo.
+Precisa do `easy-game-maker` 0.6.1 ou mais novo.
 
 ```bash
 npm install
