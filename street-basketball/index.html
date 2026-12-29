@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Street Basketball</title>
+  <link rel="icon" type="image/webp" href="./arte/icone.webp" />
+  <link rel="stylesheet" href="/src/tela.css" />
+  <link rel="stylesheet" href="/src/telas.css" />
+</head>
+<body>
+  <main id="tela">
+    <section id="inicio" class="folha" aria-labelledby="titulo">
+      <video id="filme-abertura" muted playsinline poster="./arte/capa.webp" aria-hidden="true"></video>
+      <div class="cartaz">
+        <h1 id="titulo">Street<br />Basketball</h1>
+        <nav aria-label="Modos de jogo">
+          <button id="ir-campeonato" class="modo cheio"><b>Campeonato</b><small></small></button>
+          <button id="ir-treino" class="modo"><b>Treino</b><small>Do seu jeito, na quadra que quiser</small></button>
+        </nav>
+        <button id="zerar" class="linha" hidden>Começar outro campeonato</button>
+        <p id="falha" role="alert" hidden></p>
+      </div>
+      <dl class="teclas">
+        <div><dt>WASD</dt><dd>correr pela quadra</dd></div>
+        <div><dt>J</dt><dd>segure e solte no alto do salto para arremessar; na defesa, toco</dd></div>
+        <div><dt>K</dt><dd>passar; na defesa, trocar de atleta</dd></div>
+        <div><dt>L</dt><dd>drible de efeito; na defesa, roubar</dd></div>
+        <div><dt>Shift</dt><dd>arrancar; com J perto do aro, enterrada; com L, empurrão</dd></div>
+        <div><dt>C</dt><dd>mudar a câmera</dd></div>
+        <div><dt>Esc</dt><dd>pausar</dd></div>
+      </dl>
+    </section>
+
+    <section id="escolha" class="folha" aria-labelledby="escolha-titulo" hidden>
+      <header><button class="linha" data-voltar>Voltar</button><h2 id="escolha-titulo">Sua dupla</h2></header>
+      <div id="duplas" role="radiogroup" aria-labelledby="escolha-titulo"></div>
+      <footer>
+        <fieldset id="quadras" class="grupo so-treino"><legend>Quadra</legend></fieldset>
+        <fieldset id="niveis" class="grupo"><legend>Dificuldade</legend></fieldset>
+        <fieldset class="grupo so-treino"><legend>Partida</legend>
+          <button id="com-rivais" role="switch" aria-checked="true">Adversários</button><button id="com-relogio" role="switch" aria-checked="true">Relógio</button>
+        </fieldset>
+        <button id="escolhi" class="vai">Continuar</button>
+      </footer>
+    </section>
+
+    <section id="confronto" class="folha" aria-labelledby="confronto-titulo" hidden>
+      <div class="lado a"><img alt="" /><p></p></div>
+      <div class="lado b"><img alt="" /><p></p></div>
+      <div class="meio">
+        <p id="rodada"></p><h2 id="confronto-titulo"></h2><p id="hora"></p>
+        <ol id="caminho" aria-label="Partidas do campeonato"></ol>
+        <button id="jogar" class="vai" disabled>Montando…</button><button class="linha" data-voltar>Voltar</button>
+      </div>
+    </section>
+
+    <div id="jogo" hidden>
+      <header id="placar"><span class="time a"></span><b id="pa">0</b><time id="relogio">2:00</time><b id="pb">0</b><span class="time b"></span><i id="posse">15</i></header>
+      <p id="aviso" role="status"></p>
+      <div id="medidor" hidden><i></i><u></u></div>
+      <div id="folego"><i></i></div>
+      <div id="cantos"><button id="camera" aria-label="Mudar a câmera">Câmera</button><button id="pausar" aria-label="Pausar">Pausa</button></div>
+      <div id="toques" hidden><button data-tecla="KeyJ" class="grande">Arremessar</button><button data-tecla="KeyK">Passar</button><button data-tecla="KeyL">Drible</button><button data-tecla="ShiftLeft">Correr</button></div>
+    </div>
+
+    <section id="pausa" class="folha painel" aria-labelledby="pausa-titulo" hidden>
+      <div><h2 id="pausa-titulo">Pausa</h2><button id="continuar" class="vai">Continuar</button><button id="refazer" class="linha">Recomeçar a partida</button><button id="mudo" class="linha" role="switch" aria-checked="true">Som</button><button id="sair" class="linha">Sair da partida</button></div>
+    </section>
+
+    <section id="fim" class="folha painel" aria-labelledby="fim-titulo" hidden>
+      <div><h2 id="fim-titulo"></h2><p id="fim-placar"></p><table><thead><tr><th scope="col">Atleta</th><th scope="col">Pontos</th><th scope="col">Enterradas</th><th scope="col">Tocos</th><th scope="col">Roubos</th></tr></thead><tbody id="fim-tabela"></tbody></table>
+        <button id="seguir" class="vai"></button><button id="fim-sair" class="linha">Voltar ao início</button></div>
+    </section>
+
+    <section id="taca" class="folha" aria-labelledby="taca-titulo" hidden>
+      <video id="filme-taca" muted playsinline loop poster="./arte/taca.webp" aria-hidden="true"></video>
+      <div class="cartaz"><p id="taca-dupla"></p><h2 id="taca-titulo">Campeões</h2><ol id="taca-placares"></ol><button id="taca-sair" class="vai">Voltar ao início</button></div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
