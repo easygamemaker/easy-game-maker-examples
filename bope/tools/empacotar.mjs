@@ -44,8 +44,30 @@ async function material(nome) {
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const enxugar = (doc, lado) => doc.transform(dedup(), resample(), prune(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [lado, lado], quality: 86 }));
 
+/** A lâmina veio um quarto de volta fora do lugar: gira só o que está além do punho, em torno do eixo dela. */
+function endireitarLamina(doc) {
+  const [guarda, x0, y0] = [0.135, 0.043, 0.013];
+  const girar = (a, i, [x, y]) => {
+    const v = a.getElement(i, []);
+    a.setElement(i, [x + (v[1] - y), y - (v[0] - x), v[2]]);
+  };
+  for (const n of doc.getRoot().listNodes()) {
+    if (n.getMesh() && n.getWorldMatrix().some((v, i) => Math.abs(v - (i % 5 ? 0 : 1)) > 1e-6)) throw new Error('faca: o modelo tem transformação no nó');
+    for (const p of n.getMesh()?.listPrimitives() ?? []) {
+      const [pos, normal] = [p.getAttribute('POSITION'), p.getAttribute('NORMAL')];
+      const alem = Array.from({ length: pos.getCount() }, (_, i) => pos.getElement(i, [])[2] > guarda);
+      alem.forEach((sim, i) => {
+        if (!sim) return;
+        girar(pos, i, [x0, y0]);
+        if (normal) girar(normal, i, [0, 0]);
+      });
+    }
+  }
+}
+
 async function modelo(nome, lado) {
   const doc = await io.read(arquivo(`modelo-${nome}`, '.glb'));
+  if (nome === 'faca') endireitarLamina(doc);
   await enxugar(doc, lado);
   await io.write(join(PUBLICO, 'modelos', `${nome}.glb`), doc);
 }
@@ -107,6 +129,11 @@ if (process.argv.includes('chefe')) {
   nivelar(arquivo('som-grito', '.mp3'), 'grito');
   process.exit(0);
 }
+if (process.argv.includes('faca')) {
+  await modelo('faca', 2048);
+  for (const n of ['golpe', 'corte', 'lamina', 'saque', 'pouso']) nivelar(arquivo(`som-${n}`, '.mp3'), n);
+  process.exit(0);
+}
 if (process.argv.includes('sons')) {
   sons();
   process.exit(0);
@@ -118,7 +145,7 @@ if (process.argv.includes('efeitos')) {
 }
 await folhas();
 const materiais = ['tijolo', 'reboco', 'concreto', 'chao', 'telha', 'porta'];
-await Promise.all([...materiais.map(material), modelo('fuzil', 2048), modelo('arma', 1024), corpo('inimigo', 'corpo-animado'), corpo('alemao', 'alemao-animado', 2048)]);
+await Promise.all([...materiais.map(material), modelo('fuzil', 2048), modelo('faca', 2048), modelo('arma', 1024), corpo('inimigo', 'corpo-animado'), corpo('alemao', 'alemao-animado', 2048)]);
 await sharp(join(CACHE, 'ver', 'horizonte.png')).resize(2560).webp({ quality: 86 }).toFile(join(PUBLICO, 'tex', 'horizonte.webp'));
 await sharp(join(CACHE, 'ver', 'cena.png')).resize(1280).webp({ quality: 80 }).toFile(join(PUBLICO, 'tex', 'abertura.webp'));
 sons();

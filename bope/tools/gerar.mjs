@@ -1,4 +1,4 @@
-// Uso: node tools/gerar.mjs <etapa...>. Etapas: chefe efeitos texturas conceitos cena mapas modelos animar sons video loja
+// Uso: node tools/gerar.mjs <etapa...>. Etapas: conceito-faca faca chefe efeitos texturas conceitos cena mapas modelos animar sons video loja
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -29,7 +29,7 @@ async function mapas(nome) {
   return r.arquivos;
 }
 
-const FACES = { fuzil: 40000, inimigo: 16000, alemao: 24000, arma: 6000 };
+const FACES = { fuzil: 40000, faca: 20000, inimigo: 16000, alemao: 24000, arma: 6000 };
 export async function modelo(nome) {
   const fino = nome === 'fuzil';
   return gerar({
@@ -58,6 +58,8 @@ const som = (n, [text, duration_seconds]) =>
   gerar({ nome: `som-${n}`, modelo: 'fal-ai/elevenlabs/sound-effects/v3', custo: Math.ceil(duration_seconds * 0.2) / 100, entrada: { text, duration_seconds, prompt_influence: 0.6, loop: n === 'ambiente', output_format: 'mp3_44100_128' } });
 
 const ETAPAS = {
+  'conceito-faca': () => conceito('faca'),
+  faca: () => Promise.all([modelo('faca'), ...['golpe', 'corte', 'lamina', 'saque', 'pouso'].map((n) => som(n, sons[n]))]),
   'conceito-chefe': () => conceito('alemao'),
   texturas: () => todos(texturas, textura),
   conceitos: () => todos(conceitos, conceito),

@@ -1,6 +1,6 @@
 {
   "name": "operacao-alvorada",
-  "version": "1.0.2",
+  "version": "1.2.0",
   "private": true,
   "description": "Realistic first-person shooter built with Easy Game Maker 3D",
   "type": "module",

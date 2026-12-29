@@ -41,6 +41,12 @@ dt { font-weight: 700; } dd { opacity: .75; }
 #municao b { font-size: 3.6rem; line-height: 1; font-weight: 600; }
 #municao span { font-size: 1.5rem; opacity: .7; }
 #municao.pouca b { color: var(--brasa); }
+#municao small { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+#municao kbd { font: inherit; font-size: .85rem; padding: .1rem .45rem; border: 1px solid rgb(255 255 255 / .45); border-radius: .25rem; opacity: .7; }
+.faca #municao b, .faca #municao span { display: none; }
+.faca #municao small { font-size: 2rem; }
+.faca #cruz i:nth-child(n + 3) { display: none; }
+.faca #cruz { --abre: 3px !important; }
 #aviso { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: 1.2rem; }
 #cruz { position: absolute; left: 50%; top: 50%; --abre: 9px; transition: opacity 100ms; }
 #cruz i { position: absolute; width: 8px; height: 2px; background: rgb(255 255 255 / .9); box-shadow: 0 0 2px #000; }

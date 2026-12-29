@@ -240,6 +240,10 @@ function machucar(i: Inimigo, dano: number): Inimigo {
 
 export const atingir = (i: Inimigo, parte: Acerto): Inimigo => machucar(i, DANO[parte]);
 
+/** Um golpe derruba um comum; o chefão aguenta uns dezoito. */
+export const DANO_FACA = 120;
+export const cortar = (i: Inimigo): Inimigo => machucar(i, DANO_FACA);
+
 const girar = (de: number, para: number, quanto: number): number => {
   const falta = Math.atan2(Math.sin(para - de), Math.cos(para - de));
   return de + falta * Math.min(1, quanto);
