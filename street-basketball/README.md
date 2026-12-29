@@ -43,13 +43,15 @@ npm run dev
 | `src/jogo/ia.ts` | Decisões dos adversários e do parceiro |
 | `src/jogo/campeonato.ts`, `src/jogo/equipes.ts` | Chave, progresso, atletas e duplas |
 | `src/anim/` | Mistura das capturas, trava dos pés, mão na bola e enterrada |
-| `src/cena/` | Quadras, câmera, rede, torcida e materiais |
+| `src/cena/` | Quadras, câmera, rede, torcida e materiais (`atleta.ts` cuida da pele e do tecido) |
 | `src/roteiro.ts`, `src/telas.ts`, `src/tela.ts` | Ordem das telas, folhas e placar |
 | `tools/pedidos.mjs` | Todos os textos enviados ao fal.ai |
 | `tools/gerar.mjs`, `tools/empacotar.mjs` | Geração (paga) e preparo dos arquivos |
 | `tools/movimentos/` | Transforma as capturas originais em `public/mov/movimentos.bin` |
 | `tools/campeonato.mjs`, `tools/jogar.mjs`, `tools/trocar.mjs` | Percorrem as telas, os comandos e a troca de quadras |
 | `tools/medir.mjs`, `tools/tira.mjs` | Medem o movimento e montam tiras de quadros |
+| `tools/pele.mjs` | Separa pele de tecido e tira o brilho pintado nas texturas dos atletas |
+| `tools/perto.mjs` | Fotos de perto dos atletas em jogo |
 | `tools/portal.mjs` | Abre o jogo pronto como o Play faz, em vários navegadores |
 | `tools/capturas.mjs`, `tools/loja.mjs` | Fotos de lances e arte da página do jogo |
 

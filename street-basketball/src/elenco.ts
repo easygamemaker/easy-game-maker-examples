@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { models, type Game } from 'easy-game-maker/3d';
 import { Animador } from './anim/animador.ts';
 import { desmontar } from './cena/memoria.ts';
+import { vestir } from './cena/atleta.ts';
 import type { Movimentos } from './anim/movimentos.ts';
 
 export interface Vivo { anim: Animador; corpo: THREE.Group; antes: THREE.Vector3; rumoAntes: number }
@@ -29,9 +30,7 @@ export class Elenco {
     m.scene.traverse((o) => {
       if (!(o instanceof THREE.SkinnedMesh)) return;
       malha = o; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
-      const mat = o.material as THREE.MeshStandardMaterial;
-      if (mat.map) mat.map.anisotropy = 4;
-      mat.metalness = 0; mat.metalnessMap = null; mat.envMapIntensity = 0.9;
+      vestir(o);
     });
     if (!malha) throw new Error(`${id} sem malha`);
     const anim = new Animador(corpo, malha, this.mov);

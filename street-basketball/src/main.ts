@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createFilmLook, createGame } from 'easy-game-maker/3d';
 import { Movimentos } from './anim/movimentos.ts';
+import { rebatida } from './cena/atleta.ts';
 import { Camera, type Modo } from './cena/camera.ts';
 import { Quadras } from './cena/quadras.ts';
 import { aliviar, desenhaPorCpu, nomeDaPlaca, placaModesta } from './cena/placa.ts';
@@ -202,6 +203,7 @@ async function montar(e: Escalacao): Promise<void> {
   elenco ??= abrirElenco();
   const novos = await (await elenco).escalar([...dupla(e.minha).atletas, ...(e.rivais ? dupla(e.deles).atletas : [])]);
   if (meu !== pedido) return;
+  rebatida.value = e.quadra === 'viaduto' ? 1.9 : 1;
   quadras.ir(e.quadra, look); jogo = e; vivos = novos;
   tela.times(dupla(e.minha), e.rivais ? dupla(e.deles) : null);
   novaPartida();

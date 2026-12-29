@@ -1,6 +1,6 @@
 {
   "name": "street-basketball",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Realistic 2 on 2 street basketball built with Easy Game Maker 3D",
   "type": "module",

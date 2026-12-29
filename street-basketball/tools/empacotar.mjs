@@ -3,11 +3,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, textureCompress } from '@gltf-transform/functions';
+import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
+import { dedup, prune } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import { CACHE, RAIZ } from './fal.mjs';
 import { atletas } from './pedidos.mjs';
+import { contato, tratar } from './pele.mjs';
 
 const PUBLICO = join(RAIZ, 'public');
 const pasta = (nome) => {
@@ -54,9 +55,14 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 async function corpo(nome) {
   const doc = await io.read(arquivo(`corpo-${nome}`, 'rigged_character_glb'));
   doc.getRoot().listAnimations().forEach((a) => a.dispose());
-  await doc.transform(dedup(), prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 84, slots: /baseColor/ }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 82, slots: /^(?!baseColor).*/ }));
+  await doc.transform(dedup(), prune());
+  const m = doc.getRoot().listMaterials()[0], bruto = m.getMetallicRoughnessTexture(), p0 = doc.getRoot().listMeshes()[0].listPrimitives()[0], feitas = await tratar({ cor: m.getBaseColorTexture().getImage(), normal: m.getNormalTexture().getImage(), dados: bruto.getImage() }, { pos: p0.getAttribute('POSITION').getArray(), uv: p0.getAttribute('TEXCOORD_0').getArray(), indices: p0.getIndices().getArray() });
+  for (const [t, img] of [[m.getBaseColorTexture(), feitas.cor], [m.getNormalTexture(), feitas.normal], [bruto, feitas.dados]]) t.setImage(img).setMimeType('image/webp');
+  doc.createExtension(EXTTextureWebP).setRequired(true);
+  for (const malha of doc.getRoot().listMeshes()) for (const p of malha.listPrimitives()) {
+    const ceu = contato(p.getAttribute('POSITION').getArray(), p.getAttribute('NORMAL').getArray(), p.getIndices().getArray());
+    p.setAttribute('_CEU', doc.createAccessor().setType('SCALAR').setArray(Uint8Array.from(ceu, (x) => Math.round(x * 255))).setNormalized(true).setBuffer(doc.getRoot().listBuffers()[0]));
+  }
   const destino = join(PUBLICO, 'modelos', `${nome}.glb`);
   await io.write(destino, doc);
   console.log(nome, `${(statSync(destino).size / 1024).toFixed(0)} KB`);
@@ -131,5 +137,5 @@ async function telas() {
 }
 
 for (const d of ['modelos', 'tex', 'som', 'arte', 'video']) mkdirSync(join(PUBLICO, d), { recursive: true });
-const ETAPAS = { telas, sons, musicas, paineis, quadra: () => Promise.all([...['piso', 'calcada', 'areia', 'asfalto'].map(material), paineis(), plateia()]), corpos: () => Promise.all(Object.keys(atletas).map(corpo)) };
+const ETAPAS = { telas, sons, musicas, paineis, quadra: () => Promise.all([...['piso', 'calcada', 'areia', 'asfalto'].map(material), paineis(), plateia()]), corpos: () => Object.keys(atletas).filter((n) => !process.env.SO || process.env.SO.split(',').includes(n)).reduce((antes, n) => antes.then(() => corpo(n)), Promise.resolve()) };
 for (const e of process.argv.slice(2)) { if (!ETAPAS[e]) throw new Error(`etapas: ${Object.keys(ETAPAS)}`); await ETAPAS[e](); }
