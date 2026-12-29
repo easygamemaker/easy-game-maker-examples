@@ -27,6 +27,10 @@ export const conceitos = {
     proporcao: '3:4',
     texto: `Full body game character reference of an adult fictional crime boss, a huge heavy-set powerful man about 45 years old, invented face that resembles no real person, front view, standing straight in a clear A-pose with arms held about 40 degrees away from the body and clearly separated from the torso, legs slightly apart, open empty hands, looking at the camera. Short cropped pale blond hair, thick blond beard, sunburnt weathered skin, a scar across one eyebrow, hard stare. Dark red short-sleeved shirt with sleeves rolled up over massive forearms, under a heavy bulky plain black armoured vest with thick shoulder pads and magazine pouches, thick plain gold chain, black cargo trousers, heavy black boots. Realistic proportions, broad shoulders. ${FUNDO}`,
   },
+  faca: {
+    proporcao: '3:2',
+    texto: `One right hand in a worn black tactical glove gripping a fixed-blade combat knife in a natural forward fist grip, seen exactly from the left side so the curled fingers wrap over the handle towards the camera and the thumb closes over them. The knife is perfectly horizontal and the blade points left: a plain original fictional design, straight 17 centimetre drop-point blade, dark stonewashed steel with a bright freshly sharpened edge along the bottom, short steel guard, black ribbed rubber handle mostly hidden in the fist. The forearm in a black ripstop sleeve continues from the wrist straight to the right and slightly down, 25 centimetres long, and is cut off cleanly at the end. Wrist straight and relaxed, correct human anatomy, exactly four fingers and one thumb, all fingers fully closed around the handle. Only one hand, no other arm, no body, no blood. ${FUNDO}`,
+  },
   arma: {
     proporcao: '3:2',
     texto: `A worn assault rifle of an original fictional design, seen exactly from the left side, perfectly horizontal pointing left. Scratched dark steel, reddish wooden handguard and stock wrapped in old tape, curved steel magazine. Nobody holding it. ${FUNDO}`,
@@ -59,6 +63,11 @@ export const sons = {
   recarga: ['Assault rifle reload, close: magazine released and pulled out, new magazine pushed in with a firm click, bolt slapped forward. Clean, no gunshots, no voices.', 2.2],
   vazio: ['Dry click of an empty rifle trigger, close, single click.', 0.5],
   impacto: ['Single bullet impact on a brick and cement wall, sharp crack with small debris falling. No gunshot.', 1],
+  golpe: ['Single fast knife slash through the air, close, short sharp whoosh with a faint sleeve rustle. No impact, no voice.', 0.5],
+  corte: ['Single knife stab into a thick padded tactical vest, close, short dull thump with fabric tearing. No voice, not wet.', 0.6],
+  lamina: ['Single knife blade scraping and clinking against a brick wall, close, short, metallic with a little grit falling. No voice.', 0.6],
+  saque: ['Combat knife drawn quickly from a stiff plastic sheath, close, short clean slide and click. No voice.', 0.5],
+  pouso: ['Boots landing on a gritty cement floor after a small jump, close, one short heavy thud with light gear rattle. No voice.', 0.6],
   acerto: ['Single dull bullet impact on a padded tactical vest, short thud. No voice.', 0.5],
   queda: ['Body in tactical gear falling heavily onto a cement floor, single fall, gear rattle. No voice.', 1.2],
   passo: ['Single boot footstep on gritty damp cement, close, short.', 0.5],

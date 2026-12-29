@@ -1,7 +1,7 @@
 import { defineConfig } from 'easy-game-maker';
 
 export default defineConfig({
-  app: { name: 'Operação Alvorada', version: '1.1.0', bundleId: 'com.egm.alvorada' },
+  app: { name: 'Operação Alvorada', version: '1.2.0', bundleId: 'com.egm.alvorada' },
   mode: '3d',
   display: { width: 1280, height: 720, orientation: 'landscape', backgroundColor: '#0c0f13' },
   build: {

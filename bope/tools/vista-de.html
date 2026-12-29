@@ -1,0 +1,15 @@
+<script type="module">
+// Seis vistas de um modelo com as medidas: /tools/vista-de.html?m=faca
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const m = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/modelos/${new URLSearchParams(location.search).get('m')}.glb`);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), L = 460;
+r.setSize(L * 3, L * 2); r.setScissorTest(true);
+const s = new THREE.Scene(); s.background = new THREE.Color('#8899aa'); s.add(m.scene, new THREE.HemisphereLight('#fff', '#888', 3), new THREE.AxesHelper(1)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(1, 2, 3); s.add(d);
+[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0.001], [0, 0, 1], [0, 0, -1]].forEach((de, i) => { const k = new THREE.OrthographicCamera(-0.55, 0.55, 0.55, -0.55, 0.01, 20); if (Math.abs(de[1]) === 1) k.up.set(0, 0, -1); k.position.set(...de).multiplyScalar(5); k.lookAt(0, 0, 0); const [c, l] = [i % 3, Math.floor(i / 3)]; r.setViewport(c * L, (1 - l) * L, L, L); r.setScissor(c * L, (1 - l) * L, L, L); r.render(s, k); });
+s.updateMatrixWorld(true); const v = new THREE.Vector3(), f = {};
+m.scene.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.getAttribute('position'); for (let n = 0; n < p.count; n++) { v.fromBufferAttribute(p, n).applyMatrix4(o.matrixWorld); const k = v.z.toFixed(1); const b = (f[k] ??= new THREE.Box3()); b.expandByPoint(v); } });
+window.medidas = Object.entries(f).sort((a, b) => a[0] - b[0]).map(([k, b]) => [k, ...b.min.toArray().slice(0, 2), ...b.max.toArray().slice(0, 2)].map((x) => (+x).toFixed(3)).join(' ')).join('\n');
+window.foto = r.domElement.toDataURL('image/jpeg', 0.9);
+</script>

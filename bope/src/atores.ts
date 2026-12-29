@@ -12,7 +12,7 @@ interface Vestida {
   readonly foto: THREE.Material;
 }
 
-function vestir(raiz: THREE.Object3D, cor: string, brilho: number): Vestida[] {
+export function vestir(raiz: THREE.Object3D, cor: string, brilho: number): Vestida[] {
   const lista: Vestida[] = [];
   raiz.traverse((o) => {
     if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.MeshStandardMaterial)) return;
@@ -28,11 +28,11 @@ function vestir(raiz: THREE.Object3D, cor: string, brilho: number): Vestida[] {
   return lista;
 }
 
-const trocar = (lista: readonly Vestida[], fase: Fase): void => {
+export const trocar = (lista: readonly Vestida[], fase: Fase): void => {
   for (const v of lista) v.malha.material = v[fase.acabamento];
 };
 
-const caixote = (tamanho: [number, number, number], lugar: [number, number, number], cor: string): THREE.Mesh => models.box(tamanho, { color: cor, position: lugar });
+export const caixote = (tamanho: [number, number, number], lugar: [number, number, number], cor: string): THREE.Mesh => models.box(tamanho, { color: cor, position: lugar });
 
 // --- Inimigo ------------------------------------------------------------------------------
 
@@ -42,10 +42,14 @@ export interface Boneco {
   readonly boca: THREE.Object3D;
   fase(f: Fase): void;
   mostrar(i: Inimigo, dt: number): void;
+  /** Golpeado de perto: a próxima queda pula o cambaleio, que à queima-roupa parece demora. */
+  cairLogo(): void;
   reiniciar(): void;
 }
 
 const MOMENTO_DE_MIRA = 0.35;
+/** Segundos de cada clipe de queda antes de o quadril começar a descer. */
+const CAMBALEIO = { cair: 1.05, cair2: 0.3 } as const;
 /** O corpo sai do fal.ai olhando para +z depois do esqueleto. */
 const GIRO_DO_CORPO = 0;
 
@@ -92,12 +96,14 @@ export function criarBoneco(corpo: LoadedModel, arma: LoadedModel, porte = 1): B
   acoes.cair.timeScale = 1.7;
   acoes.cair2.timeScale = 1.35;
   let atual: THREE.AnimationAction | null = null;
+  let logo = false;
   const ossos = { d: real.getObjectByName('RightHand'), e: real.getObjectByName('LeftHand') };
   const [md, me] = [new THREE.Vector3(), new THREE.Vector3()];
 
-  function tocar(proxima: THREE.AnimationAction, transicao: number): void {
+  function tocar(proxima: THREE.AnimationAction, transicao: number, inicio = 0): void {
     if (atual === proxima) return;
     proxima.reset().setEffectiveWeight(1).play();
+    proxima.time = inicio;
     if (atual) proxima.crossFadeFrom(atual, transicao, false);
     atual = proxima;
   }
@@ -113,7 +119,7 @@ export function criarBoneco(corpo: LoadedModel, arma: LoadedModel, porte = 1): B
     mostrar(i, dt): void {
       raiz.position.set(i.pos.x, i.pos.y, i.pos.z);
       raiz.rotation.y = i.giro;
-      if (i.estado === 'morto') tocar(i.id % 2 ? acoes.cair : acoes.cair2, 0.08);
+      if (i.estado === 'morto') tocar(i.id % 2 ? acoes.cair : acoes.cair2, logo ? 0.14 : 0.08, logo ? CAMBALEIO[i.id % 2 ? 'cair' : 'cair2'] : 0);
       else tocar(acoes[i.estado], i.estado === 'atingido' ? 0.05 : 0.18);
       if (i.estado === 'mirar') {
         // Parado com o fuzil no ombro: o passo de tiro congelado, com o corpo respirando.
@@ -131,7 +137,11 @@ export function criarBoneco(corpo: LoadedModel, arma: LoadedModel, porte = 1): B
       if (i.estado === 'mirar') mao.rotation.set(0, 0, 0);
       else if (i.estado !== 'morto' || i.tempo < 0.25) mao.lookAt(raiz.localToWorld(me));
     },
+    cairLogo(): void {
+      logo = true;
+    },
     reiniciar(): void {
+      logo = false;
       mixer.stopAllAction();
       atual = null;
     },

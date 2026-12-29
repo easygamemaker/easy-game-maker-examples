@@ -1,4 +1,5 @@
 import { FASES } from './niveis';
+import type { Arma } from './faca';
 import type { Fuzil, Jogador } from './logica';
 
 /** O que aparece por cima do jogo. Só escreve no documento quando algo mudou. */
@@ -24,6 +25,8 @@ export interface Tela {
   objetivo(texto: string): void;
   fase(n: number): void;
   acerto(fatal: boolean): void;
+  /** Qual arma está na mão: a faca não mostra munição nem a cruz aberta. */
+  arma(qual: Arma): void;
   passar(dt: number, fuzil: Fuzil, jogador: Jogador, mira: number, abertura: number, aviso: string): void;
 }
 
@@ -93,6 +96,11 @@ export function criarTela(): Tela {
     acerto(fatal): void {
       brilho = 1;
       marca.classList.toggle('fatal', fatal);
+    },
+    arma(qual): void {
+      jogo.classList.toggle('faca', qual === 'faca');
+      const e = municao.querySelector('small');
+      if (e) e.textContent = qual === 'faca' ? 'Faca' : 'Fuzil';
     },
     passar(dt, fuzil, jogador, mira, abre, texto): void {
       brilho = Math.max(0, brilho - dt * 5);

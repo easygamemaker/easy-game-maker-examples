@@ -31,6 +31,8 @@ export interface Passada {
   readonly giro: { readonly x: number; readonly y: number };
   /** Segundos que faltam de recarga; zero fora dela. */
   readonly recarga: number;
+  /** 0 na mão, 1 fora da tela: a troca de arma. */
+  readonly guardada: number;
 }
 
 export interface ArmaViva {
@@ -102,7 +104,7 @@ export function criarArma(arma: FuzilNaMao, cena: THREE.Object3D, luz: THREE.Poi
       mola.torce.impulse(forca * lado * 3.5);
       mola.pesa.impulse(-forca * 0.8);
     },
-    passar({ dt, tempo, mirando, ritmo, correndo, giro, recarga }, aoCair): void {
+    passar({ dt, tempo, mirando, ritmo, correndo, giro, recarga, guardada }, aoCair): void {
       entrada = math.clamp(entrada + (mirando ? ENTRAR : -SAIR) * dt, 0, 1);
       mira = math.smoothstep(entrada);
       andado += ritmo * dt;
@@ -136,6 +138,9 @@ export function criarArma(arma: FuzilNaMao, cena: THREE.Object3D, luz: THREE.Poi
         GIRO_QUADRIL.y * (1 - mira) + lado * 0.32 + gx * 0.42 * solto + corre * 0.4,
         GIRO_QUADRIL.z * (1 - mira) + torce * 0.24 + gx * 0.5 * solto - meio * 0.1 + Math.sin(passo) * 0.012 * anda * solto + cheia * 0.5 + corre * 0.12,
       );
+      raiz.position.y -= guardada * 0.25;
+      raiz.rotation.x -= guardada * 0.4;
+      raiz.rotation.z += guardada * 0.35;
       raiz.updateMatrix();
 
       clarao = Math.max(0, clarao - dt);

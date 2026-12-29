@@ -4,18 +4,23 @@ import { criarArma, type ArmaViva } from './arma';
 import { criarBoneco, criarFuzil, type Boneco } from './atores';
 import { criarBotijoes } from './botijoes';
 import { criarEfeitos, vetor } from './efeitos';
+import { ALCANCE_FACA, PRESSA_FACA, alvoDaFaca, golpear, guardada, novaFaca, novaMao, novoPedido, ouvirTroca, passarFaca, passarMao, podeGolpear, podeUsar, trocar } from './faca';
+import { criarFacaViva, type FacaViva } from './facaViva';
 import { criarClarao } from './fogo';
 import { construirMorro } from './morro';
 import { criarPaletas } from './materiais';
 import { FASES, FASE_FINAL, LOOK_NEUTRO, NEVOA, criarLuz } from './niveis';
 import { aliviar, desenhaPorCpu, nomeDaPlaca, placaModesta } from './placa';
+import { barrar, noChao, passarAltura, pedirPulo } from './pulo';
+import { normalNa, raioPiso } from './superficie';
 import { criarTela } from './tela';
 import {
-  DANO_CHEFE, DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, PENTE, PORTE_CHEFE, RAIO_JOGADOR, VIDA_CHEFE, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
+  DANO_CHEFE, DANO_INIMIGO, OLHO, OLHO_AGACHADO, PASSO, PENTE, PORTE_CHEFE, RAIO_JOGADOR, VIDA_CHEFE, acertar, acertarBotijao, atingir, atirar, chanceDeAcerto, chao, cortar, danoDaExplosao, direcao, estourar, explodirInimigo, ferir,
   maisPerto, municiar, novaMissao, novosBotijoes, novoFuzil, novoInimigo, novoJogador, passarFuzil, passarInimigo, passarJogador, passarMissao,
-  podeAtirar, podeRecarregar, raioCaixa, recarregar, sorteio, type Inimigo, type Ponto,
+  podeAtirar, podeRecarregar, recarregar, sorteio, type Inimigo, type Ponto,
 } from './logica';
 import { TURNOS, alvosDe, type Turno } from './turnos';
+import { criarVento } from './vento';
 
 const busca = new URLSearchParams(location.search);
 const FOV = 74;
@@ -41,7 +46,7 @@ const game = createGame({
   far: 420,
   antialias: false,
   exposure: 1,
-  actions: { reload: ['KeyR'], mirar: ['Mouse2', 'KeyF'], crouch: ['KeyC'], restart: [] },
+  actions: { reload: ['KeyR'], mirar: ['Mouse2', 'KeyF'], crouch: ['KeyC'], trocar: ['KeyQ'], restart: [] },
 });
 if (leve) {
   game.engine.stop();
@@ -91,6 +96,9 @@ const look = createFilmLook(game.engine, { quality: leve ? 'off' : 'on', antiali
 // --- Estado -------------------------------------------------------------------------------
 
 let fuzil = novoFuzil();
+let faca = novaFaca();
+let [mao, pedido] = [novaMao(), novoPedido()];
+let altura = noChao(8);
 let jogador = novoJogador();
 let missao = novaMissao();
 let inimigos: readonly Inimigo[] = [];
@@ -112,7 +120,7 @@ let passoAnterior = 0;
 let exposto = 1;
 const bonecos = new Map<number, Boneco>();
 // O coice que a câmera sente; o da arma vive em arma.ts.
-const recuo = { sobe: new Spring({ stiffness: 210, damping: 19 }), lado: new Spring({ stiffness: 220, damping: 17 }) };
+const recuo = { sobe: new Spring({ stiffness: 210, damping: 19 }), lado: new Spring({ stiffness: 220, damping: 17 }), baixa: new Spring({ stiffness: 190, damping: 20 }) };
 
 const olho = new THREE.Vector3();
 const frente = new THREE.Vector3();
@@ -126,6 +134,7 @@ game.add(luzDoTiro);
 interface Pecas {
   readonly fuzil: ReturnType<typeof criarFuzil>;
   readonly arma: ArmaViva;
+  readonly faca: FacaViva;
   readonly chefe: Boneco;
   novoBoneco(): Boneco;
 }
@@ -154,6 +163,7 @@ function vestirFase(): void {
   cenaDaArma.environmentIntensity = luz.hora.escuro ? 0.5 : 0.9;
   luzPlana.visible = !fase.sol;
   pecas?.fuzil.fase(fase);
+  pecas?.faca.fase(fase);
   vistaBotijoes.fase(fase);
   for (const b of [...bonecos.values(), ...reserva, ...(pecas ? [pecas.chefe] : [])]) b.fase(fase);
   tela.fase(faseAtual);
@@ -170,35 +180,17 @@ function somEm(nome: string, p: Ponto, gain: number, vary = 0.05): void {
   const pan = longe > 0.1 ? v.normalize().dot(direita) * 0.8 : 0;
   game.audio.play(nome, { vary, pan, gain: gain / (1 + longe * 0.06), cutoff: Math.max(900, 15000 - longe * 330), delay: longe / 340 });
 }
+const vento = criarVento(game.audio);
 const som = (nome: string, gain: number, vary = 0.05): void => void game.audio.play(nome, { gain, vary });
 
 // --- Tiro ---------------------------------------------------------------------------------
-
-function normalNa(p: Ponto): THREE.Vector3 {
-  // A face mais próxima do ponto, entre as caixas que ele toca.
-  let melhor = { falta: 0.02, n: new THREE.Vector3(0, 1, 0) };
-  for (const c of morro.caixas) {
-    if (raioCaixa(p, { x: 0, y: 1, z: 0 }, { min: { x: c.min.x - 0.02, y: c.min.y - 0.02, z: c.min.z - 0.02 }, max: { x: c.max.x + 0.02, y: c.max.y + 0.02, z: c.max.z + 0.02 } }) > 0) continue;
-    for (const e of ['x', 'y', 'z'] as const)
-      for (const lado of ['min', 'max'] as const) {
-        const falta = Math.abs(p[e] - c[lado][e]);
-        if (falta < melhor.falta) melhor = { falta, n: new THREE.Vector3().setComponent('xyz'.indexOf(e), lado === 'min' ? -1 : 1) };
-      }
-  }
-  return melhor.n;
-}
-
-/** Onde a reta encontra o piso do morro, que não é uma caixa. */
-function raioPiso(o: Ponto, d: Ponto, limite: number): number {
-  for (let t = 0.5; t < limite; t += 0.5) if (o.y + d.y * t < chao(o.z + d.z * t)) return t - 0.25;
-  return Infinity;
-}
 
 function dispararFuzil(): void {
   if (!pecas) return;
   fuzil = atirar(fuzil);
   const { mira } = pecas.arma;
-  const aberto = math.lerp(0.02 + Math.min(1, corpo.velocity.length() / 6) * 0.025, 0.0015, mira);
+  const solto = Math.min(1, corpo.velocity.length() / 6) * 0.025 + (altura.noAr ? 0.03 : 0);
+  const aberto = math.lerp(0.02 + solto, altura.noAr ? 0.02 : 0.0015, mira);
   const angulo = acaso() * Math.PI * 2;
   const raio = Math.sqrt(acaso()) * aberto;
   const cima = v.crossVectors(direita, frente);
@@ -231,7 +223,7 @@ function dispararFuzil(): void {
     tela.acerto(depois.estado === 'morto');
     aoFerir(i, depois);
   } else if (parede < ALCANCE) {
-    const n = normalNa(plano(fim));
+    const n = normalNa(plano(fim), morro.caixas);
     efeitos.impacto(fim, n);
     somEm('impacto', plano(fim), 0.4, 0.12);
   }
@@ -268,7 +260,7 @@ function explodir(qual: number): void {
     const caidos = abatidos;
     antes.forEach((i, n) => aoFerir(i, depois[n] ?? i));
     if (abatidos > caidos) tela.acerto(true);
-    const pes = { ...plano(corpo.position), y: chao(corpo.position.z) };
+    const pes = { ...plano(corpo.position), y: altura.y };
     jogador = ferir(jogador, danoDaExplosao(centro, pes));
     const longe = p.distanceTo(olho);
     const forca = 1 / (1 + longe * 0.09);
@@ -354,11 +346,17 @@ function reiniciar(z = 8, semente = 7): void {
   bonecos.clear();
   inimigos = [];
   fuzil = novoFuzil();
+  faca = novaFaca();
+  mao = novaMao();
+  pedido = novoPedido();
+  altura = noChao(z);
+  tela.arma('fuzil');
   jogador = novoJogador();
   missao = novaMissao();
   acaso = sorteio(semente);
   [abatidos, tempo, resto, passoAnterior, agachar] = [0, 0, 0, 0, 0];
   pecas?.arma.reiniciar();
+  pecas?.faca.reiniciar();
   botijoes = novosBotijoes();
   vistaBotijoes.mostrar(botijoes);
   luzDoTiro.intensity = 0;
@@ -419,21 +417,9 @@ function passarPassagem(dt: number): void {
   tela.passagem(null);
 }
 
-let vento: unknown;
-/** O fundo toca em laço: sem parar aqui, cada partida somaria mais um. */
-function calarVento(): void {
-  if (vento instanceof AudioBufferSourceNode) vento.stop();
-  vento = undefined;
-}
-
 /** O navegador pode recusar prender o mouse (logo depois do Esc, por exemplo): o próximo clique tenta de novo. */
 function prenderMouse(): void {
   void Promise.resolve(game.engine.canvas.requestPointerLock()).catch(() => undefined);
-}
-
-function soprarVento(): void {
-  calarVento();
-  vento = game.audio.play('ambiente', { loop: true, gain: 0.14 });
 }
 
 function comecar(): void {
@@ -445,14 +431,14 @@ function comecar(): void {
   tela.jogando();
   if (leve) game.engine.start();
   if (!game.input.touch) prenderMouse();
-  soprarVento();
+  vento.soprar();
 }
 
 let venceuTudo = false;
 function acabar(venceu: boolean): void {
   jogando = false;
   venceuTudo = venceu;
-  calarVento();
+  vento.calar();
   if (leve) game.engine.stop();
   game.input.exitPointerLock();
   const placar = `${abatidos} de ${alvosDe(oTurno())} alvos em ${Math.floor(tempo / 60)}min${String(Math.floor(tempo % 60)).padStart(2, '0')}s.`;
@@ -497,17 +483,68 @@ function passoFixo(): void {
 }
 
 function usarFuzil(): void {
-  if (game.input.pressed('reload') && podeRecarregar(fuzil)) {
+  if (mao.arma !== 'fuzil') return;
+  if (game.input.pressed('reload') && podeUsar(mao) && podeRecarregar(fuzil)) {
     fuzil = recarregar(fuzil);
     som('recarga', 0.6, 0);
   }
-  if (soltar || !game.input.down('fire') || estaCorrendo()) return;
+  if (soltar || !game.input.down('fire') || estaCorrendo() || !podeUsar(mao)) return;
   if (podeAtirar(fuzil)) dispararFuzil();
   else if (fuzil.pente === 0 && podeRecarregar(fuzil)) {
     som('vazio', 0.4);
     fuzil = recarregar(fuzil);
     som('recarga', 0.6, 0);
   }
+}
+
+/** A lâmina passa pelo alvo um instante depois do clique, no meio do movimento. */
+function usarFaca(dt: number): void {
+  const p = passarFaca(faca, dt);
+  faca = p.faca;
+  if (p.cortou) cortarNaFrente();
+  if (mao.arma !== 'faca' || !podeUsar(mao) || soltar || !game.input.down('fire') || !podeGolpear(faca) || pedido.falta > 0) return;
+  faca = golpear(faca);
+  som('golpe', 0.5, 0.08);
+  recuo.lado.impulse(faca.lado * 0.35);
+}
+
+function cortarNaFrente(): void {
+  const [o, d] = [plano(olho), plano(frente)];
+  const i = alvoDaFaca(o, d, inimigos, morro.caixas);
+  if (i) {
+    const depois = cortar(i);
+    inimigos = inimigos.map((x) => (x.id === i.id ? depois : x));
+    // O sinal do golpe sai do lado do corpo voltado para o jogador.
+    v.set(i.pos.x, olho.y - 0.35, i.pos.z).lerp(olho, 0.25);
+    v.y = math.clamp(v.y, i.pos.y + 0.8, i.pos.y + 1.5);
+    efeitos.acerto(v, frente);
+    som('corte', 0.8, 0.08);
+    tela.acerto(depois.estado === 'morto');
+    tremor.add(0.018);
+    if (depois.estado === 'morto') bonecos.get(i.id)?.cairLogo();
+    pecas?.faca.bateu();
+    aoFerir(i, depois);
+    return;
+  }
+  const parede = maisPerto(o, d, morro.caixas);
+  if (parede > ALCANCE_FACA * 0.8) return;
+  v.copy(olho).addScaledVector(frente, parede);
+  efeitos.impacto(v, normalNa(plano(v), morro.caixas));
+  som('lamina', 0.5, 0.1);
+  tremor.add(0.012);
+  pecas?.faca.bateu();
+}
+
+function usarTroca(dt: number): void {
+  pedido = ouvirTroca(pedido, game.input.pressed('trocar'), game.input.wheel !== 0, podeUsar(mao), dt);
+  if (pedido.falta > 0 && podeGolpear(faca)) {
+    mao = trocar(mao);
+    // Largar o fuzil no meio da recarga perde a recarga.
+    fuzil = { ...fuzil, recarga: 0 };
+    tela.arma(mao.para);
+    if (mao.para === 'faca') som('saque', 0.5, 0.04);
+  }
+  mao = passarMao(mao, dt);
 }
 
 // --- Quadro -------------------------------------------------------------------------------
@@ -533,16 +570,30 @@ function segurarAgachado(): void {
   if (passo > controle.speed) corpo.velocity.set((x / passo) * controle.speed, corpo.velocity.y, (z / passo) * controle.speed);
 }
 
-/** Assenta o corpo na escada e move o olho: altura, recuo e zoom. */
+/** Pulo, queda e escada: a altura é do jogo, e o motor só empurra para fora das paredes. */
+function moverAltura(dt: number): void {
+  if (jogando && !passagem && game.input.pressed('jump')) altura = pedirPulo(altura);
+  const [estava, livre] = [altura.noAr, barrar(corpo.position.x, corpo.position.z, altura.y, morro.caixas)];
+  altura = passarAltura(altura, livre.x, livre.z, morro.caixas, dt);
+  Object.assign(corpo.position, livre, { y: altura.y + RAIO_JOGADOR });
+  corpo.velocity.y = 0;
+  if (!estava && altura.vel > 0) som('passo', 0.25, 0.1);
+  if (altura.impacto < 2) return;
+  const forca = Math.min(1, altura.impacto / 7);
+  som('pouso', 0.4 * forca, 0.08);
+  recuo.baixa.impulse(-1.5 * forca);
+  pecas?.arma.tranco(0.35 * forca, acaso() < 0.5 ? -1 : 1);
+}
+
+/** Move o olho: altura, recuo e zoom. */
 function moverOlho(dt: number): void {
-  corpo.position.y = chao(corpo.position.z) + RAIO_JOGADOR;
-  const alto = math.damp(controle.object.position.y, corpo.position.y - RAIO_JOGADOR + OLHO, 18, dt);
+  const alto = math.damp(controle.object.position.y, altura.y + OLHO, altura.noAr ? 60 : 18, dt);
   controle.object.position.y = Number.isFinite(alto) ? alto : OLHO;
   const correndo = estaCorrendo();
   const mira = pecas?.arma.mira ?? 0;
   agachar = math.damp(agachar, game.input.down('crouch') ? 1 : 0, 10, dt);
   controle.speed = math.lerp(3.7, 1.9, Math.max(mira, agachar));
-  suporte.position.set(0, (OLHO_AGACHADO - OLHO) * agachar, 0);
+  suporte.position.set(0, (OLHO_AGACHADO - OLHO) * agachar + recuo.baixa.update(dt), 0);
   suporte.rotation.set(0, 0, 0);
   tremor.update(dt);
   suporte.rotation.x += recuo.sobe.update(dt) * 0.35;
@@ -561,8 +612,13 @@ function moverOlho(dt: number): void {
 function moverArma(dt: number): void {
   if (!pecas) return;
   const correndo = estaCorrendo();
+  // No ar não há passada: o balanço e o som dos passos esperam o chão.
+  const ritmo = altura.noAr ? 0 : corpo.velocity.length();
+  pecas.fuzil.raiz.visible = mao.arma === 'fuzil';
+  // Fora da partida a faca é desenhada abaixo da tela: a placa a prepara antes da primeira troca.
+  pecas.faca.passar({ dt, tempo: game.engine.elapsed, visivel: mao.arma === 'faca' || !jogando, guardada: mao.arma === 'faca' ? guardada(mao) : 1, ritmo, andado: pecas.arma.andado, correndo, giro: { y: controle.object.rotation.y, x: game.camera.rotation.x }, golpe: faca });
   pecas.arma.passar(
-    { dt, tempo: game.engine.elapsed, mirando: jogando && game.input.down('mirar') && fuzil.recarga <= 0 && !correndo, ritmo: corpo.velocity.length(), correndo, giro: { y: controle.object.rotation.y, x: game.camera.rotation.x }, recarga: fuzil.recarga },
+    { dt, tempo: game.engine.elapsed, mirando: jogando && game.input.down('mirar') && fuzil.recarga <= 0 && !correndo && mao.arma === 'fuzil' && podeUsar(mao), ritmo, correndo, giro: { y: controle.object.rotation.y, x: game.camera.rotation.x }, recarga: fuzil.recarga, guardada: mao.arma === 'fuzil' ? guardada(mao) : 1 },
     () => {
       efeitos.capsula(v.copy(olho).addScaledVector(direita, 0.7).addScaledVector(frente, 0.3).setY(olho.y - 1));
       som('capsula', 0.1, 0.15);
@@ -615,16 +671,22 @@ game.onUpdate((dt) => {
   }
   if (!game.input.down('fire')) soltar = false;
   segurarAgachado();
+  if (mao.arma === 'faca') corpo.velocity.multiplyScalar(PRESSA_FACA);
   passarPassagem(dt);
   if (!jogando || passagem) corpo.velocity.set(0, 0, 0);
   mundo.step(dt);
   corpo.position.z = math.clamp(corpo.position.z, -55, 10);
+  moverAltura(dt);
   moverOlho(dt);
   luzDoTiro.intensity = Math.max(0, luzDoTiro.intensity - dt * apaga);
   if (luzDoTiro.intensity === 0) look.glowFog(olho, { intensity: 0 });
   if (jogando && !passagem) {
     for (resto += dt; jogando && !passagem && resto >= PASSO - 1e-6; resto -= PASSO) passoFixo();
-    if (jogando && !passagem) usarFuzil();
+    if (jogando && !passagem) {
+      usarTroca(dt);
+      usarFuzil();
+      usarFaca(dt);
+    }
     if (Math.floor(pecas.arma.andado / 1.55) !== passoAnterior) {
       passoAnterior = Math.floor(pecas.arma.andado / 1.55);
       som('passo', corpo.velocity.length() > 4.5 ? 0.3 : 0.16, 0.12);
@@ -640,9 +702,10 @@ game.onUpdate((dt) => {
 // --- Carga --------------------------------------------------------------------------------
 
 async function carregar(): Promise<void> {
-  const [corpoIni, corpoChefe, armaIni, meu] = await Promise.all([models.loadModel('./modelos/inimigo.glb'), models.loadModel('./modelos/alemao.glb'), models.loadModel('./modelos/arma.glb'), models.loadModel('./modelos/fuzil.glb')]);
+  const [corpoIni, corpoChefe, armaIni, meu, lamina] = await Promise.all([models.loadModel('./modelos/inimigo.glb'), models.loadModel('./modelos/alemao.glb'), models.loadModel('./modelos/arma.glb'), models.loadModel('./modelos/fuzil.glb'), models.loadModel('./modelos/faca.glb')]);
   const naMao = criarFuzil(meu);
-  olhoDaArma.add(naMao.raiz);
+  const facaViva = criarFacaViva(lamina);
+  olhoDaArma.add(naMao.raiz, facaViva.raiz, facaViva.rastro);
   claraoNaArma.position.set(0.1, -0.1, -0.8);
   const montar = (modelo: typeof corpoIni, porte = 1): Boneco => {
     const b = criarBoneco(modelo, armaIni, porte);
@@ -664,6 +727,7 @@ async function carregar(): Promise<void> {
     fuzil: naMao,
     chefe,
     arma: criarArma(naMao, olhoDaArma, claraoNaArma),
+    faca: facaViva,
     novoBoneco: () => montar(corpoIni),
   };
   // Os corpos de todos os setores nascem agora, para nenhum quadro do tiroteio pagar por eles.
@@ -686,7 +750,7 @@ async function carregar(): Promise<void> {
 function comecarLeve(): void {
   comecar();
   carregarSons()
-    .then(() => jogando && soprarVento())
+    .then(() => jogando && vento.soprar())
     .catch((e: unknown) => console.warn('som', e));
 }
 
@@ -695,7 +759,7 @@ let sonsPedidos = false;
 async function carregarSons(): Promise<void> {
   if (sonsPedidos) return;
   sonsPedidos = true;
-  const nomes = ['tiro', 'tiro_longe', 'recarga', 'vazio', 'impacto', 'acerto', 'queda', 'passo', 'zunido', 'dano', 'ambiente', 'explosao', 'capsula', 'grito'];
+  const nomes = ['tiro', 'tiro_longe', 'recarga', 'vazio', 'impacto', 'acerto', 'queda', 'passo', 'zunido', 'dano', 'ambiente', 'explosao', 'capsula', 'grito', 'golpe', 'corte', 'lamina', 'saque', 'pouso'];
   await game.audio.load(Object.fromEntries(nomes.map((n) => [n, `./som/${n}.mp3`])));
 }
 
@@ -715,7 +779,7 @@ const ensaio = {
   mudarFase,
   mudarTurno,
   comecar,
-  estado: () => ({ jogando, vida: jogador.vida, pente: fuzil.pente, abatidos, turno, passando: passagem !== null, venceuTudo, setor: missao.setor, inimigos, z: corpo.position.z, fase: faseAtual, mira: pecas?.arma.mira ?? 0, botijoes }),
+  estado: () => ({ jogando, vida: jogador.vida, pente: fuzil.pente, abatidos, turno, passando: passagem !== null, venceuTudo, setor: missao.setor, inimigos, z: corpo.position.z, fase: faseAtual, mira: pecas?.arma.mira ?? 0, botijoes, arma: mao.arma, trocando: !podeUsar(mao), altura: altura.y, noAr: altura.noAr, golpe: faca.golpe }),
   parar(z: number, semente: number): void {
     game.engine.stop();
     emEnsaio = true;
