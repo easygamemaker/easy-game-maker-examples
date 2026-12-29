@@ -1,0 +1,32 @@
+{
+  "slug": "street-basketball",
+  "title": "Street Basketball",
+  "description": "Basquete de rua 2 contra 2 em três quadras do Rio. Drible, enterre, dê toco e leve a taça do campeonato.",
+  "longDescription": "Dois contra dois, quadra pintada e torcida na grade. Escolha uma das quatro duplas e dispute três jogos: fim de tarde no morro, manhã na orla e noite embaixo do viaduto, depois da chuva. A cada vitória a dupla seguinte é mais forte. Perdeu? Tente de novo o mesmo jogo: o progresso fica guardado.\n\nNo treino você decide tudo: dupla, quadra, dificuldade, com ou sem adversários, com ou sem relógio.\n\nControles no teclado:\n- WASD ou setas correm.\n- J arremessa: segure e solte no alto do salto. Na defesa, dá toco.\n- K passa. Na defesa, troca de atleta.\n- L faz o drible de efeito. Na defesa, rouba a bola.\n- Shift arranca. Com J perto do aro, enterra; com L, empurra.\n- C muda a câmera e Esc pausa.\n\nNo celular, arraste o dedo do lado esquerdo para correr e use os botões do lado direito. Também aceita controle.\n\nTrês cestas seguidas e o atleta pega fogo. Atletas, duplas e lugares são fictícios.",
+  "tags": [
+    "basquete",
+    "esporte",
+    "2 contra 2",
+    "3d",
+    "realista",
+    "campeonato"
+  ],
+  "category": "sports",
+  "license": "proprietary",
+  "icon": "store/icon.png",
+  "cover": "store/cover.jpg",
+  "screenshots": [
+    "store/screenshot-1.jpg",
+    "store/screenshot-2.jpg",
+    "store/screenshot-3.jpg",
+    "store/screenshot-4.jpg",
+    "store/screenshot-5.jpg",
+    "store/screenshot-6.jpg"
+  ],
+  "input": [
+    "keyboard",
+    "touch",
+    "gamepad"
+  ],
+  "usesNetwork": false
+}

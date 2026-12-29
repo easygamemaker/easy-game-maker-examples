@@ -1,0 +1,35 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+:root { --creme: #f4ead5; --mostarda: #e2a321; --vinho: #b8283a; --verde: #14494f; --tinta: #10201f; --titulo: 'Anton', Impact, sans-serif; --texto: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--tinta); color: var(--creme); font: 500 1.05rem/1.35 var(--texto); touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; }
+#tela { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; pointer-events: auto; }
+button:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+h1 { font: 400 clamp(3.2rem, min(12vw, 17vh), 9.5rem)/.92 var(--titulo); text-transform: uppercase; margin: .15em 0 .18em -.03em; transform: rotate(-2.5deg); transform-origin: 0 100%; text-shadow: .045em .045em 0 var(--vinho); }
+.teclas { max-width: 21rem; display: grid; gap: .45rem; text-shadow: 0 1px 6px #000c; }
+.teclas div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .7rem; align-items: baseline; }
+.teclas dt { font-weight: 700; text-align: center; background: var(--creme); color: var(--tinta); text-shadow: none; padding: 0 .3rem; }
+#jogo { position: absolute; inset: 0; }
+#placar { position: absolute; top: max(.7rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; font-weight: 700; background: var(--tinta); box-shadow: 0 6px 24px #0006; }
+#placar > * { padding: .35rem .8rem; display: grid; place-items: center; font-style: normal; }
+#placar b { font: 400 1.9rem/1 var(--titulo); min-width: 3.1rem; font-variant-numeric: tabular-nums; }
+#placar .a { background: var(--mostarda); color: var(--tinta); } #placar .b { background: var(--vinho); }
+#relogio { font: 400 1.25rem/1 var(--titulo); min-width: 4.4rem; background: var(--creme); color: var(--tinta); font-variant-numeric: tabular-nums; }
+#posse { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); min-width: 2.6rem; padding: .1rem .5rem !important; background: var(--verde); }
+#posse.pouco { background: var(--vinho); }
+#aviso { position: absolute; top: 21%; left: 50%; font: 400 clamp(2rem, 6vw, 4.6rem)/1 var(--titulo); text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: .05em .05em 0 var(--vinho); opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(1.25); transition: opacity .15s, transform .2s cubic-bezier(.16, 1, .3, 1); }
+#aviso.vale { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1); }
+#medidor { position: absolute; left: 0; top: 0; width: 12px; height: 92px; background: rgb(16 32 31 / .75); border: 2px solid var(--creme); will-change: transform; }
+#medidor i { position: absolute; inset: auto 0 0; height: 100%; background: var(--creme); transform-origin: 50% 100%; transform: scaleY(0); } #medidor u { position: absolute; left: -5px; right: -5px; bottom: 80%; height: 12%; background: #58c26a; }
+#medidor.bom i { background: #58c26a; } #medidor.ruim i { background: var(--vinho); }
+#folego { position: absolute; left: max(1.2rem, env(safe-area-inset-left)); bottom: max(1.2rem, env(safe-area-inset-bottom)); width: 170px; height: 9px; background: rgb(16 32 31 / .6); } #folego i { display: block; height: 100%; background: var(--mostarda); transform-origin: 0 50%; }
+#toques { position: absolute; right: max(.8rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); width: 214px; height: 214px; }
+#toques button { position: absolute; width: 78px; height: 78px; border-radius: 50%; background: rgb(16 32 31 / .62); border: 2px solid rgb(244 234 213 / .7); font-weight: 700; font-size: .95rem; touch-action: none; } #toques button.on { background: var(--mostarda); color: var(--tinta); }
+#toques .grande { width: 100px; height: 100px; right: 0; bottom: 42px; } #toques button:nth-child(2) { right: 108px; bottom: 8px; } #toques button:nth-child(3) { right: 112px; bottom: 100px; } #toques button:nth-child(4) { right: 36px; bottom: 150px; width: 64px; height: 64px; }
+@media (max-width: 800px) { .teclas { display: none; } #placar .time { display: none; } #placar { left: 1rem; transform: none; } }
+@media (max-height: 560px) { h1 { font-size: 3.4rem; } .teclas { font-size: .9rem; } }
+@media (prefers-reduced-motion: reduce) { #aviso { transition: none; } }
