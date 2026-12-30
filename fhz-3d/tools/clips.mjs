@@ -1,0 +1,19 @@
+// Every movement that is filmed. `at` is the middle of the drawing (or its feet with `floor`) on a 1280x720 picture.
+import { CAST_CLIPS } from './clips-cast.mjs';
+import { FINAL_CLIPS } from './clips-final.mjs';
+import { ends } from './lib/film-words.mjs';
+
+export const CLIPS = {
+  ...CAST_CLIPS,
+  ...FINAL_CLIPS,
+  'normal-andar': { from: 'normal-lado', key: 'magenta', seconds: 5, height: 520, x: 640, floor: 640,
+    prompt: `The zombie walks on the spot as if on an invisible treadmill, strict side view facing left, in the middle of the picture the whole time. A slow heavy zombie shuffle with a perfect steady rhythm: the legs clearly alternate, one foot is planted and slides back while the other lifts, drags and steps forward, the knees bend, the hips drop on every step. The head bobs with each step, the tongue and the long loose arms swing late, the hair and the torn shirt follow. One full cycle of two steps lasts about one second and repeats identically. ${ends('magenta')}` },
+  'normal-morte': { from: 'normal-lado', key: 'magenta', seconds: 6, height: 400, x: 470, floor: 620,
+    prompt: `One continuous action in strict side view. At once the zombie is struck hard in the face by something invisible coming from the left: his head snaps back, his cheeks ripple, one tooth flies off, his feet leave the ground and he is thrown backwards to the right in a tumble, arms and legs flailing. He lands on his back with a heavy bounce and lies flat with the limbs loose, eyes rolling. Then, lying there, his whole body quickly goes soft like warm wax and melts: the head, the clothes, the shoes and the hair sink and lose their shape into a glossy yellow green slime, thick bubbles swell and pop, and in the end only a flat shiny puddle of green slime with a tuft of dark hair stays on the ground, still. Funny, no blood. ${ends('magenta')}` },
+  'laranja-parada': { from: 'laranja-parada', key: 'magenta', seconds: 4, height: 400, x: 640, y: 360,
+    prompt: `The angry orange stays at the same place and waits to be thrown, impatient and full of energy: it breathes with a soft squash and stretch, blinks once, the eyebrows push down, the eyes glance down and back to the right, it grits its teeth for a moment and huffs, the stem and leaf sway late. It ends in exactly the same pose as it started, so the clip can loop. ${ends('magenta')}`, loop: true },
+  'laranja-poder': { from: 'laranja-parada', key: 'magenta', seconds: 4, height: 330, x: 640, y: 360,
+    prompt: `The angry orange charges its special power in mid air, staying in the middle of the picture. In the first half second it squashes like a spring, eyes shut tight. Then it explodes into a furious battle roar to the right: the mouth opens huge with clenched white teeth, the eyebrows drop, the body stretches forward to the right and spins fast around itself like a ball several times with motion blur, the leaf whips behind, small drops of bright orange juice fly off. It then holds the furious stretched pose looking right, shaking with force, the leaf fluttering in the wind behind it. ${ends('magenta')}` },
+  'laranja-estouro': { from: 'laranja-parada', key: 'magenta', seconds: 4, height: 280, x: 560, y: 330,
+    prompt: `One continuous action. At once the orange, flying to the right, smashes into an invisible wall at its right side: the face squashes completely flat against it, the eyes cross and go dizzy, the peel ripples. A moment later the whole orange bursts in a juicy explosion: chunks of peel, bright pulp segments, seeds, the leaf and shiny drops of juice fly out in every direction, then fall down with gravity, splash on an invisible ground at the lower part of the picture and slide into one glossy orange juice puddle, where the last pieces sink and dissolve. In the end only a small flat puddle with the leaf on it stays, still. No blood, just fruit. ${ends('magenta')}` },
+};

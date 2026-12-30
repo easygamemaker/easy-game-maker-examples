@@ -1,0 +1,26 @@
+{
+  "name": "fhz-3d",
+  "version": "1.0.0",
+  "description": "Fruits Hate Zombies with the look of a 3D animated film, built with Easy Game Maker",
+  "type": "module",
+  "scripts": {
+    "dev": "egm simulate",
+    "build": "egm build desktop",
+    "build:web": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "easy-game-maker": "^0.6.1"
+  },
+  "devDependencies": {
+    "@fal-ai/client": "1.10.1",
+    "@types/node": "^20.19.43",
+    "@vitest/coverage-v8": "^2.1.9",
+    "sharp": "^0.34.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.3.0",
+    "vitest": "^2.1.9"
+  }
+}

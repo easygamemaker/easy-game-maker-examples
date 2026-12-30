@@ -1,0 +1,14 @@
+{
+  "slug": "fhz-3d",
+  "title": "FHZ 3D: Fruits Hate Zombies",
+  "description": "Frutas furiosas contra zumbis atrapalhados: arme o estilingue, use o poder de cada fruta e salte de avião para salvar o mundo.",
+  "longDescription": "Uma dose para curar todas as doenças. A ganância mudou a fórmula, e o mundo virou zumbi. Agora só a força da natureza pode salvar as pessoas: as frutas.\n\nSão seis lugares e 18 fases de estilingue: Itália, Rio de Janeiro, França, Nova York, Favela do Rio e São Francisco. Cada fruta tem um poder: a laranja pula de novo no ar, a melancia cospe sementes, o coco cai como uma bomba, e ainda há maçã, abacaxi, melão e mamão.\n\nDepois delas vem a fase final. A laranja salta de um avião sobre a fábrica, desvia dos zumbis disparados por um canhão, abre uma folha como paraquedas e precisa pousar no botão do antídoto.\n\nControles, no computador e no celular:\n- Arraste a fruta para trás e solte para atirar.\n- Toque durante o voo para usar o poder.\n- Na queda, a laranja segue o dedo ou o mouse. Um toque abre a folha.\n\nTem filmes curtos, que podem ser pulados, com vozes em inglês e legendas em português. É a nova versão do jogo de 2013, com arte original de Gabriel Diaz. Violência de desenho animado, sem sangue.",
+  "tags": ["zumbis", "frutas", "estilingue", "física", "humor", "família"],
+  "category": "action",
+  "license": "proprietary",
+  "icon": "store/icon.png",
+  "cover": "store/cover.jpg",
+  "screenshots": ["store/screenshot-1.jpg", "store/screenshot-2.jpg", "store/screenshot-3.jpg", "store/screenshot-4.jpg", "store/screenshot-5.jpg", "store/screenshot-6.jpg"],
+  "input": ["touch", "mouse", "keyboard"],
+  "usesNetwork": false
+}
