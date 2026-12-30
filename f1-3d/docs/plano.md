@@ -608,7 +608,7 @@ Pendências conhecidas:
 - A música e o equilíbrio dos sons dependem dos seus ouvidos.
 - A fluidez da chuva nos dois circuitos novos e em celular de verdade ainda não foi medida (etapa 6).
 
-## 22. O que a etapa 6 entregou (30/12/2026, à espera do seu pedido para publicar)
+## 22. O que a etapa 6 entregou (30/12/2026)
 
 - **Teste da loja:** uma cópia do testador do Play rodou no pacote montado pelo `egm publish --dry-run` e aprovou, sem avisos de erro. Na primeira vez ele reprovou: a política de segurança do Play bloqueia texturas embutidas em modelos, e as equipes de box apareceriam sem pintura. As texturas agora são arquivos à parte (`tools/separar.mjs`).
 - **Sem placa de vídeo:** o jogo fica pronto em cerca de 10 segundos. O desenho ficou mais leve, e a corrida anda no tempo certo mesmo com poucos quadros. Antes, ela ficava em câmera lenta.
@@ -638,3 +638,7 @@ Pendências conhecidas:
 - **Sem placa de vídeo:** anda a cerca de 4 a 6 quadros por segundo neste Mac ocupado. Abre e corre, mas não é confortável.
 - **Parada nos boxes:** o pior momento tem 714 mil triângulos, acima da meta de 400 mil, com a fluidez dentro da meta.
 - **Som, música e dificuldade do modo Fácil:** dependem da sua avaliação.
+
+## 23. Etapa 7: envio (30/12/2026)
+
+Código no [PR 11](https://github.com/easygamemaker/easy-game-maker-examples/pull/11) do repositório de exemplos. A versão 1.0.0 passou na análise automática do Play e aguarda revisão.
