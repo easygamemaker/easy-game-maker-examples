@@ -642,3 +642,7 @@ Pendências conhecidas:
 ## 23. Etapa 7: envio (30/12/2026)
 
 Código no [PR 11](https://github.com/easygamemaker/easy-game-maker-examples/pull/11) do repositório de exemplos. A versão 1.0.0 passou na análise automática do Play e aguarda revisão.
+
+## 24. Versão 1.0.1 (30/12/2026)
+
+No Play, o mapa da pista cobria a tela inteira. O `egm build` injeta um ajuste que estica o primeiro canvas da página até o jogo 3D se apresentar, e o mapa já vinha no HTML (HyperText Markup Language). Agora ele é criado depois do jogo, e `tools/pacote.mjs` confere isso no pacote da loja, já dentro da corrida.

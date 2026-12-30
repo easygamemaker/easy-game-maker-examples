@@ -1,6 +1,6 @@
 {
   "name": "f1-3d",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Realistic open-wheel racing with pit stops built with Easy Game Maker 3D",
   "type": "module",
