@@ -1,0 +1,13 @@
+<!doctype html><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+const L = 800, A = 500, V = [[4.2,1.7,5.2,0,.4,.3],[-3.6,1.5,-4.6,0,.4,-.5],[6.5,.9,0,0,.45,.1],[0,1.35,-5.4,0,.5,0],[1.2,1.9,2.6,0,.6,.2],[0.01,8,.2,0,0,.2]];
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(L * 2, A * 3); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement); r.setScissorTest(true);
+const s = new THREE.Scene(); s.background = new THREE.Color('#9aa7b5'); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .6;
+const sol = new THREE.DirectionalLight('#ffe2b8', 3); sol.position.set(4, 5, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); s.add(sol); const chao = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#55585e', roughness: .9 })); chao.receiveShadow = true; s.add(chao);
+const g = await new GLTFLoader().loadAsync('/modelos/carro.glb'); const n = new URLSearchParams(location.search).get('nivel') ?? 'perto', geo = (k) => { let q; g.scene.traverse((o) => { if (o.isMesh && o.name === `${k}-${n}`) q = o.geometry; }); return q; };
+const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, clearcoat: .5, color: '#fff' }); m.onBeforeCompile = (x) => { x.vertexShader = x.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uv1; varying vec2 vPbr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr=uv1;'); x.fragmentShader = x.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPbr;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPbr.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPbr.y;'); };
+const put = (k, f) => { const o = new THREE.Mesh(geo(k), m); f?.(o); o.castShadow = o.receiveShadow = true; s.add(o); }; put('chassi'); put('dianteira');
+for (const [x, z, w] of [[.8, 1.75, .31], [-.8, 1.75, .31], [.77, -1.6, .4], [-.77, -1.6, .4]]) for (const k of ['pneu', 'aro']) put(k, (o) => { o.position.set(x, .36, z); o.scale.x = w; });
+V.forEach((v, i) => { const c = new THREE.PerspectiveCamera(35, L / A, .1, 60); c.position.set(v[0], v[1], v[2]); c.lookAt(v[3], v[4], v[5]); const x = (i % 2) * L, y = (2 - Math.floor(i / 2)) * A; r.setViewport(x, y, L, A); r.setScissor(x, y, L, A); r.render(s, c); });
+document.title = 'pronto';
+</script>

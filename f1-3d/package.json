@@ -1,0 +1,33 @@
+{
+  "name": "f1-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Realistic open-wheel racing with pit stops built with Easy Game Maker 3D",
+  "type": "module",
+  "scripts": {
+    "dev": "egm simulate",
+    "build:web": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@fontsource/saira": "^6.0.1",
+    "@fontsource/saira-extra-condensed": "^6.0.1",
+    "easy-game-maker": "^0.6.1",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@fal-ai/client": "^1.11.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.185.4",
+    "@vitest/coverage-v8": "^4.1.11",
+    "playwright": "^1.63.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.5.0",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.11"
+  }
+}

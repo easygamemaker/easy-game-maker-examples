@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Formula Z - 3D</title>
+  <link rel="icon" type="image/png" href="/icone.png" />
+  <link rel="stylesheet" href="/src/tela.css" />
+</head>
+<body>
+  <main id="tela">
+    <section id="abertura" aria-labelledby="titulo">
+      <video id="filme" muted playsinline autoplay preload="auto" poster="./arte/abertura.webp" src="./video/abertura.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div><h1 id="titulo">Formula Z<span>3D</span></h1><button id="entrar" class="vai" disabled>Carregando</button></div>
+    </section>
+    <section id="modos" aria-labelledby="modos-titulo" hidden>
+      <h2 id="modos-titulo">Formula Z<span>3D</span></h2>
+      <button id="modo-rapida" class="modo"><strong>Corrida rápida</strong><small>Você escolhe a equipe, o circuito e o tempo.</small></button>
+      <button id="modo-campeonato" class="modo"><strong>Campeonato</strong><small id="nota-campeonato"></small></button>
+      <button id="modo-relogio" class="modo"><strong>Contra o relógio</strong><small id="nota-relogio"></small></button>
+      <button class="chave liga-musica" role="switch" aria-checked="true">Música</button>
+    </section>
+    <section id="time" aria-labelledby="time-titulo" hidden>
+      <header><button id="voltar" class="chave">Voltar</button><h2 id="time-titulo">Escolha a equipe</h2><button id="seguir" class="vai" disabled>Carregando</button></header>
+      <div id="equipes" role="radiogroup" aria-label="Equipe"></div>
+    </section>
+    <section id="inicio" aria-labelledby="corrida-titulo" hidden>
+      <header><button id="trocar" class="chave">Trocar equipe</button><h2 id="corrida-titulo"></h2></header>
+      <fieldset id="circuitos" role="radiogroup"><legend>Circuito</legend></fieldset>
+      <div id="etapa-agora" hidden></div>
+      <div class="linha-dupla">
+        <fieldset id="voltas" role="radiogroup"><legend>Voltas</legend></fieldset>
+        <fieldset id="climas" role="radiogroup"><legend>Tempo</legend></fieldset>
+      </div>
+      <fieldset id="pneus" role="radiogroup"><legend>Pneu da largada. <span id="previsao"></span></legend></fieldset>
+      <fieldset id="tanques" role="radiogroup"><legend>Combustível da largada</legend></fieldset>
+      <fieldset id="ajudas" role="radiogroup"><legend>Direção</legend></fieldset>
+      <p id="explica"></p>
+      <button id="reabastece" class="chave" role="switch" aria-checked="true">Reabastecer nos boxes</button>
+      <button id="correr" class="vai" disabled>Carregando</button>
+      </section>
+    <p id="falha" role="alert" hidden></p>
+
+    <div id="jogo" hidden>
+      <div id="lugar"><b id="pos">1</b><small id="de">/12</small><span id="volta"></span><span id="ceu"></span></div>
+      <ol id="torre" aria-label="Classificação"></ol>
+      <dl id="tempos"><div><dt>Volta</dt><dd id="agora"></dd></div><div><dt>Última</dt><dd id="ultima"></dd></div><div><dt>Melhor</dt><dd id="melhor"></dd></div><div id="linha-punicao" hidden><dt>Punição</dt><dd id="punicao"></dd></div></dl>
+      <p id="delta" aria-hidden="true" hidden></p>
+      <p id="aviso" role="status"></p>
+      <p id="servico"><b id="crono">0,0</b> <span id="etapa"></span></p>
+      <p id="legenda" role="status"><b>Rádio</b> <span id="fala"></span></p>
+      <canvas id="mapa" width="300" height="300" aria-hidden="true"></canvas>
+      <div id="painel">
+        <div id="giro" aria-hidden="true"><i></i></div>
+        <b id="marcha">1</b><span id="vel">0</span><small>km/h</small>
+        <div id="roda" role="img" aria-label="Desgaste dos pneus"><i></i><i></i><i></i><i></i></div>
+        <div class="medida" id="comb"><span>Combustível</span><b></b><i></i></div>
+        <div class="medida" id="bat"><span>Impulso</span><b></b><i></i></div>
+      </div>
+      <div id="box" hidden>
+        <b id="box-titulo">Box nesta volta</b>
+        <div id="box-pneus" role="radiogroup" aria-label="Pneu"></div>
+        <div id="box-litros"><button data-l="-10" aria-label="Menos combustível">−</button><output></output><button data-l="10" aria-label="Mais combustível">+</button></div>
+        <small id="box-dica"></small>
+      </div>
+      <div id="cantos"><button id="pista" hidden>Voltar à pista</button><button id="pedir">Box</button><button id="lente">Câmera</button><button id="pausar">Pausa</button></div>
+      <div id="toques" hidden><button data-tecla="Space">Impulso</button><button data-tecla="KeyS" class="grande">Freio</button></div>
+    </div>
+
+    <section id="pausa" class="folha" aria-labelledby="pausa-titulo" hidden><h2 id="pausa-titulo">Pausa</h2>
+      <button id="continuar" class="vai">Continuar</button><button id="refazer" class="chave">Recomeçar</button><button id="mudo" class="chave" role="switch" aria-checked="true">Som</button><button class="chave liga-musica" role="switch" aria-checked="true">Música</button><fieldset id="radios" role="radiogroup"><legend>Rádio da equipe</legend></fieldset><button id="borrao" class="chave" role="switch" aria-checked="true">Borrão de velocidade</button><button id="sair" class="chave">Sair da corrida</button>
+      <dl class="teclas"><div><dt>W S A D</dt><dd>acelerar, frear, virar (ou setas)</dd></div><div><dt>Espaço</dt><dd>impulso da bateria</dd></div><div><dt>B</dt><dd>pedir box; 1 a 5 escolhem o pneu, Z e X os litros</dd></div><div><dt>Q E</dt><dd>marchas, na direção realista</dd></div><div><dt>C</dt><dd>câmera</dd></div><div><dt>V</dt><dd>olhar para trás</dd></div><div><dt>R</dt><dd>voltar para a pista</dd></div></dl></section>
+    <section id="fim" class="folha" aria-labelledby="fim-titulo" hidden><video id="festa" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" hidden></video><h2 id="fim-titulo"></h2><p id="fim-nota"></p>
+      <div class="quadros"><table><thead><tr><th scope="col">Pos.</th><th scope="col">Piloto</th><th scope="col">Tempo</th><th scope="col">Melhor volta</th><th scope="col">Paradas</th></tr></thead><tbody id="fim-tabela"></tbody></table>
+      <table id="pontos" hidden><thead><tr><th scope="col">Pos.</th><th scope="col">Campeonato</th><th scope="col">Pontos</th></tr></thead><tbody id="pontos-tabela"></tbody></table></div>
+      <button id="de-novo" class="vai">Correr de novo</button><button id="fim-sair" class="chave">Voltar ao início</button></section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

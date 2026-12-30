@@ -1,0 +1,22 @@
+// Grava uma amostra: a imagem quadro a quadro (60 por segundo exatos) e o som numa corrida igual, em tempo real. Uso: node tools/filmar.mjs <saida.mp4> [segundos] [busca] [começo em passos]
+// Com CAMERA=x,y,z,ax,ay,az,lente (eixos do carro parado na vaga) e LENTO=2.5, grava de perto, devagar e sem som; PREPARO=4 anima 4 segundos antes de gravar.
+import { execFileSync, spawn } from 'node:child_process';
+import { rmSync, writeFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+const [saida, seg = '20', busca = 'direto&robo&semente=7', comeco = '480'] = process.argv.slice(2), s = await createServer({ server: { port: 0 }, logLevel: 'error' }); await s.listen();
+const n = await chromium.launch({ headless: true, channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), som = `${saida}.webm`;
+// O motor para assim que a página fica pronta; as duas gravações partem do mesmo passo da corrida.
+const abrir = async () => { const p = await n.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', (e) => console.log(String(e.stack))); await p.goto(`http://localhost:${s.httpServer.address().port}/?${busca}`); await p.waitForFunction(() => { if (!window.pronto) return false; window.jogo.game.engine.stop(); return true; }, null, { timeout: 40000 }); const t = await p.evaluate((k) => { while (window.jogo.corrida.tempo * 120 < k - 0.5) window.jogo.passar(1); return window.jogo.corrida.tempo; }, Number(comeco)); console.log('começa em', t.toFixed(3), 's de corrida'); return p; };
+const lento = Number(process.env.LENTO ?? 1), cam = process.env.CAMERA;
+const enquadrar = (cam) => { const j = window.jogo, c = j.corrida, b = c.pista.box, [x, y, z, ax, ay, az, f] = cam.split(',').map(Number), w = c.pista.mundo(b.vaga(c.eu.equipe), b.afastado + b.lado * 4.2), k = j.game.camera, g = b.lado; j.camera.servico = j.camera.passar = () => { k.position.set(w.x + x * g, w.y + y, w.z + z); k.lookAt(w.x + ax * g, w.y + ay, w.z + az); k.fov = f; k.updateProjectionMatrix(); }; document.getElementById('jogo').style.display = 'none'; };
+try {
+  if (!cam) { const a = await abrir(), b = await a.evaluate(async (ms) => {
+    const j = window.jogo, ctx = j.som.ctx; await ctx.resume(); await new Promise((ok) => setTimeout(ok, 900)); const d = ctx.createMediaStreamDestination(); j.som.saida.connect(d);
+    const m = new MediaRecorder(d.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 192000 }), t = []; m.ondataavailable = (e) => t.push(e.data); const fim = new Promise((ok) => { m.onstop = ok; }); m.start(); j.game.engine.start(); await new Promise((ok) => setTimeout(ok, ms)); m.stop(); await fim;
+    const u = new Uint8Array(await new Blob(t).arrayBuffer()); let x = ''; for (let i = 0; i < u.length; i += 32768) x += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(x); }, Number(seg) * 1000);
+  writeFileSync(som, Buffer.from(b, 'base64')); await a.close(); } else execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', seg, '-c:a', 'libopus', som]);
+  const p = await abrir(); if (cam) { await p.evaluate(enquadrar, cam); await p.evaluate((n) => { for (let i = 0; i < n; i++) window.jogo.game.engine.step(1 / 60); }, Number(process.env.PREPARO ?? 0) * 60); } const f = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', '60', '-i', '-', '-i', som, '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', saida], { stdio: ['pipe', 'inherit', 'inherit'] }), fim = new Promise((ok) => f.on('close', ok));
+  for (let k = 0; k < Number(seg) * 60; k += 20) for (const q of await p.evaluate(async (dt) => { const r = []; for (let i = 0; i < 20; i++) { window.jogo.game.engine.step(dt); const c = window.jogo.desenhista.domElement; r.push(c.toDataURL('image/jpeg', 0.93).slice(23)); } return r; }, 1 / 60 / lento)) if (!f.stdin.write(Buffer.from(q, 'base64'))) await new Promise((ok) => f.stdin.once('drain', ok));
+  f.stdin.end(); await fim; console.log(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,nb_frames,duration', '-of', 'csv', saida]).toString());
+} finally { rmSync(som, { force: true }); await n.close(); await s.close(); }
