@@ -1,0 +1,33 @@
+{
+  "slug": "formula-z-3d",
+  "title": "Formula Z - 3D",
+  "description": "Corrida de monopostos em 3D com chuva que chega no meio da prova, rádio da equipe e parada no box para trocar pneus e abastecer.",
+  "longDescription": "Seis equipes, doze pilotos e três circuitos: uma serra verde, um litoral com coqueiros e uma cidade à noite. Escolha a equipe, largue no meio do pelotão e chegue na frente.\n\nO box decide a corrida. O pneu gasta, o combustível acaba e o tempo vira: comece no seco, veja o céu fechar e troque para os pneus de chuva na hora certa. A equipe fala com você pelo rádio, avisa quando parar e faz a troca na sua frente, com macaco, pistolas e mangueira.\n\nTrês jeitos de jogar: corrida rápida, campeonato com pontos e contra o relógio, com o fantasma da sua melhor volta. No nível Fácil as ajudas ficam ligadas. No Realista, a aderência é toda sua.\n\nControles:\n- Teclado: W ou seta para cima acelera, S ou seta para baixo freia, A e D ou setas viram, Espaço usa o impulso, E e Q trocam a marcha no Realista.\n- Celular: o carro acelera sozinho. Arraste o lado esquerdo da tela para virar e use os botões de freio e impulso.\n- Controle de videogame: gatilhos para acelerar e frear, direcional para virar, botão de baixo para o impulso.\n\nEquipes, pilotos, patrocinadores e circuitos são inventados. Este jogo não tem ligação com nenhuma categoria, equipe ou piloto de verdade.",
+  "tags": [
+    "corrida",
+    "carros",
+    "3d",
+    "box",
+    "campeonato",
+    "chuva"
+  ],
+  "category": "racing",
+  "license": "proprietary",
+  "icon": "store/icon.png",
+  "cover": "store/cover.jpg",
+  "screenshots": [
+    "store/screenshot-1.jpg",
+    "store/screenshot-2.jpg",
+    "store/screenshot-3.jpg",
+    "store/screenshot-4.jpg",
+    "store/screenshot-5.jpg",
+    "store/screenshot-6.jpg"
+  ],
+  "input": [
+    "keyboard",
+    "mouse",
+    "touch",
+    "gamepad"
+  ],
+  "usesNetwork": false
+}
