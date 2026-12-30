@@ -9,7 +9,10 @@ export const relogio = (t: number | null): string => { if (t === null) return '�
 const corDoGasto = (g: number): string => `hsl(${120 - 120 * Math.min(1, g * 1.15)} 60% 48%)`;
 
 const ETAPAS = { sobe: 'Carro no macaco', solta: 'Soltando as rodas', tira: 'Tirando os pneus', poe: 'Pneus novos', aperta: 'Apertando as rodas', desce: 'Carro no chão' } as const;
+/** O mapa nasce aqui, e não no HTML: o `egm build` estica o primeiro canvas que encontra antes de o jogo 3D se apresentar. */
+function criarMapa(): HTMLCanvasElement { const m = document.createElement('canvas'); m.id = 'mapa'; m.width = m.height = 300; m.setAttribute('aria-hidden', 'true'); $('painel').before(m); return m; }
 export class Tela {
+  private readonly papel = criarMapa();
   private readonly escrito = new Map<string, string>(); private noBox = false; private aviso = 0; private fala = 0; private quadro = 0; private readonly linhas: HTMLLIElement[] = []; private fundo: ImageData | null = null; private escala: (x: number, z: number) => [number, number] = () => [0, 0];
   private texto(id: string, v: string): void { if (this.escrito.get(id) !== v) { this.escrito.set(id, v); $(id).textContent = v; } }
   private estilo(id: string, chave: string, v: string, alvo: HTMLElement = $(id)): void { const k = id + chave; if (this.escrito.get(k) !== v) { this.escrito.set(k, v); alvo.style.setProperty(chave, v); } }
@@ -21,7 +24,7 @@ export class Tela {
     this.escrito.clear(); $('aviso').classList.remove('ligado');
     this.linhas.length = 0; $('torre').replaceChildren(...c.carros.map(() => { const li = document.createElement('li'); li.append(...[0, 1, 2].map(() => document.createElement('span'))); this.linhas.push(li); return li; }));
     $('torre').hidden = c.carros.length < 2; $('de').textContent = `/${c.carros.length}`;
-    const m = $<HTMLCanvasElement>('mapa'), g = m.getContext('2d', { willReadFrequently: true })!, p = c.pista, x0 = Math.min(...p.x), x1 = Math.max(...p.x), z0 = Math.min(...p.z), z1 = Math.max(...p.z), k = 270 / Math.max(x1 - x0, z1 - z0);
+    const g = this.papel.getContext('2d', { willReadFrequently: true })!, p = c.pista, x0 = Math.min(...p.x), x1 = Math.max(...p.x), z0 = Math.min(...p.z), z1 = Math.max(...p.z), k = 270 / Math.max(x1 - x0, z1 - z0);
     // +X é a esquerda de quem larga: o mapa espelha para a reta apontar para cima.
     this.escala = (x, z) => [150 - (x - (x0 + x1) / 2) * k, 150 - (z - (z0 + z1) / 2) * k];
     g.clearRect(0, 0, 300, 300); g.lineJoin = 'round';
@@ -57,7 +60,7 @@ export class Tela {
     }
   }
   private mapa(c: Corrida): void {
-    const g = $<HTMLCanvasElement>('mapa').getContext('2d')!; if (!this.fundo) return; g.putImageData(this.fundo, 0, 0);
+    const g = this.papel.getContext('2d')!; if (!this.fundo) return; g.putImageData(this.fundo, 0, 0);
     for (const o of [...c.carros].sort((a, b) => Number(a === c.eu) - Number(b === c.eu))) { const [x, y] = this.escala(o.carro.x, o.carro.z); g.beginPath(); g.arc(x, y, o === c.eu ? 11 : 7, 0, 7); g.fillStyle = donoDoCarro(o.id).equipe.cor; g.fill(); g.lineWidth = o === c.eu ? 4 : 2; g.strokeStyle = o === c.eu ? '#fff' : '#15171c'; g.stroke(); }
   }
   box(p: Pedido | null, reabastece: boolean, dica: string): void {
