@@ -1,0 +1,33 @@
+{
+  "slug": "super-star-football",
+  "title": "Super Star Football",
+  "description": "Futebol 11 contra 11 em 3D com narração em português, replay do gol, faltas, pênaltis e três campeonatos para levar até a taça.",
+  "longDescription": "Entre em campo com um dos 104 times e jogue a partida inteira: passes, lançamentos, cruzamentos, carrinhos, escanteios, impedimento e cartões. Cada gol tem torcida, narração, abraço dos companheiros e replay em câmera lenta.\n\nNa falta, a câmera desce para trás da bola: escolha o canto, a curva e a força por cima da barreira. No pênalti, é só você e o goleiro.\n\nTrês campeonatos, salvos no seu aparelho: Copa das Nações, com grupos e mata-mata, Taça Continental e Liga Brasil. Empatou no mata-mata? Tem prorrogação e disputa de pênaltis. Se preferir, jogue um amistoso, com sol, noite ou chuva.\n\nOs clubes e jogadores são inventados, e você pode trocar os nomes na tela Editar nomes.\n\nControles no teclado: WASD ou setas conduzem, Shift arranca, J passa ou troca de jogador, K chuta ou dá o bote, L lança ou dá carrinho, I faz a enfiada. Também joga com controle ou com toque na tela. A lista completa fica no botão Comandos, e a narração liga e desliga na pausa.",
+  "tags": [
+    "futebol",
+    "esporte",
+    "3d",
+    "campeonato",
+    "penaltis",
+    "narracao"
+  ],
+  "category": "sports",
+  "license": "proprietary",
+  "icon": "store/icon.png",
+  "cover": "store/cover.jpg",
+  "screenshots": [
+    "store/screenshot-1.jpg",
+    "store/screenshot-2.jpg",
+    "store/screenshot-4.jpg",
+    "store/screenshot-3.jpg",
+    "store/screenshot-5.jpg",
+    "store/screenshot-6.jpg"
+  ],
+  "input": [
+    "keyboard",
+    "mouse",
+    "touch",
+    "gamepad"
+  ],
+  "usesNetwork": false
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Super Star Football</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/telas/telas.css" />
+  <link rel="stylesheet" href="/src/telas/jogo.css" />
+  <link rel="stylesheet" href="/src/telas/campeonato.css" />
+  <link rel="stylesheet" href="/src/telas/nomes.css" />
+</head>
+<body>
+  <main id="tela">
+    <section id="abertura" aria-labelledby="abertura-titulo">
+      <video id="filme" muted playsinline autoplay preload="auto" poster="./arte/abertura.webp" src="./video/abertura.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div><h1 id="abertura-titulo">Super Star <span>Football</span></h1><button id="entrar" class="vai">Começar a jogar</button></div>
+    </section>
+
+    <section id="inicio" class="folha" aria-labelledby="titulo" hidden>
+      <h1 id="titulo">Super Star <span>Football</span></h1>
+      <nav id="modos" aria-label="Campeonatos"><button data-liga="nacoes"><img src="./emblemas/marca-nacoes.webp" width="256" height="256" alt="">Copa das Nações</button><button data-liga="europa"><img src="./emblemas/marca-europa.webp" width="256" height="256" alt="">Taça Continental</button><button data-liga="brasil"><img src="./emblemas/marca-brasil.webp" width="256" height="256" alt="">Liga Brasil</button><button id="ver-nomes">Editar nomes</button></nav>
+      <div id="confronto">
+        <div class="clube casa"><button class="seta" data-vai="-1" aria-label="Clube anterior">‹</button><div class="camisa"></div><button class="seta" data-vai="1" aria-label="Próximo clube">›</button><select aria-label="Seu time"></select><p>Você</p></div>
+        <b aria-hidden="true">x</b>
+        <div class="clube fora"><button class="seta" data-vai="-1" aria-label="Adversário anterior">‹</button><div class="camisa"></div><button class="seta" data-vai="1" aria-label="Próximo adversário">›</button><select aria-label="Time do computador"></select><p>Computador</p></div>
+      </div>
+      <div id="ajustes">
+        <fieldset id="niveis" role="radiogroup"><legend>Dificuldade</legend></fieldset>
+        <fieldset id="tempos" role="radiogroup"><legend>Minutos por tempo</legend></fieldset>
+        <fieldset id="cameras" role="radiogroup"><legend>Câmera</legend></fieldset>
+        <fieldset id="estadios" role="radiogroup"><legend>Estádio</legend></fieldset>
+        <fieldset id="climas" role="radiogroup"><legend>Tempo</legend></fieldset>
+      </div>
+      <button id="jogar" class="vai" disabled>Carregando</button>
+      <button id="ver-comandos" class="linha">Comandos</button>
+      <p id="falha" role="alert" hidden></p>
+    </section>
+
+    <section id="campeonato" class="folha" aria-labelledby="camp-titulo" hidden>
+      <header><img id="camp-marca" width="256" height="256" alt=""><h2 id="camp-titulo"></h2><button id="camp-voltar" class="linha">Voltar ao início</button></header>
+      <div id="camp-lado">
+        <div id="camp-escolha">
+          <div id="camp-minha" class="camisa"></div>
+          <select id="camp-time" aria-label="Seu time"></select>
+          <p id="camp-resumo"></p>
+          <fieldset id="camp-duracao" role="radiogroup"><legend>Temporada</legend><button type="button" role="radio" data-curta="1">Um turno, 19 jogos</button><button type="button" role="radio" data-curta="0">Completa, 38 jogos</button></fieldset>
+          <p id="camp-ajustes"></p>
+        </div>
+        <div id="camp-agora"></div>
+        <p id="camp-aviso" role="alert" hidden>Este navegador não deixou salvar. O campeonato vale só enquanto a página estiver aberta.</p>
+        <div class="acoes"><button id="camp-ir" class="vai"></button><button id="camp-simular" class="linha">Simular este jogo</button><button id="camp-novo" class="linha"></button></div>
+      </div>
+      <div id="camp-quadro">
+        <div id="camp-abas" role="radiogroup" aria-label="O que mostrar"><button type="button" role="radio" data-aba="tabela">Tabela</button><button type="button" role="radio" data-aba="jogos">Jogos</button><button type="button" role="radio" data-aba="chave">Chave</button></div>
+        <div id="camp-rodada"><button class="seta" data-vai="-1" aria-label="Rodada anterior">‹</button><strong></strong><button class="seta" data-vai="1" aria-label="Próxima rodada">›</button></div>
+        <div id="camp-lista" tabindex="0"></div>
+      </div>
+    </section>
+
+    <section id="nomes" class="folha" aria-labelledby="nomes-titulo" hidden>
+      <header><h2 id="nomes-titulo">Editar nomes</h2><button id="nomes-voltar" class="linha">Voltar ao início</button></header>
+      <div id="nomes-lado">
+        <select id="nomes-time" aria-label="Time para editar"></select>
+        <div id="nomes-camisa" class="camisa"></div>
+        <label>Nome do time<input id="nomes-nome" data-campo="nome" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <label>Sigla<input id="nomes-sigla" data-campo="sigla" maxlength="3" autocomplete="off" spellcheck="false"></label>
+        <p>As trocas ficam só neste aparelho. Um campo vazio volta ao nome original.</p>
+        <p id="nomes-aviso" role="alert" hidden>Este navegador não deixou salvar. Os nomes valem só enquanto a página estiver aberta.</p>
+        <button id="nomes-restaurar" class="linha">Voltar aos nomes originais deste time</button>
+      </div>
+      <div id="nomes-lista"></div>
+    </section>
+
+    <div id="jogo" hidden>
+      <header id="placar"><span class="sigla a"></span><b id="pa">0</b><b id="pb">0</b><span class="sigla b"></span><time id="relogio">00:00</time></header>
+      <p id="aviso" role="status"></p>
+      <p id="replay" hidden>Replay <small>Qualquer botão pula</small></p>
+      <div id="atleta"><span id="numero"></span><strong id="nome"></strong><i id="folego"><u></u></i></div>
+      <div id="forca" hidden><i></i></div>
+      <div id="radar" aria-hidden="true"></div>
+      <p id="dica"></p>
+      <div id="cantos"><button id="camera">Câmera</button><button id="pausar">Pausa</button></div>
+      <div id="toques" hidden>
+        <button data-tecla="KeyK" class="b"></button><button data-tecla="KeyJ" class="a"></button><button data-tecla="KeyL" class="x"></button><button data-tecla="KeyI" class="y"></button><button data-tecla="ShiftLeft" class="corre">Correr</button><button data-tecla="KeyU" class="u">Drible</button>
+      </div>
+    </div>
+
+    <section id="pausa" class="folha painel" aria-labelledby="pausa-titulo" hidden>
+      <h2 id="pausa-titulo">Pausa</h2>
+      <button id="continuar" class="vai">Continuar</button>
+      <button id="refazer" class="linha">Recomeçar a partida</button>
+      <button id="mudo" class="linha" role="switch" aria-checked="true">Som</button>
+      <button id="narracao" class="linha" role="switch" aria-checked="true">Narração</button>
+      <button id="sair" class="linha">Sair da partida</button>
+    </section>
+
+    <section id="resumo" class="folha painel" aria-labelledby="resumo-titulo" hidden>
+      <h2 id="resumo-titulo"></h2>
+      <p id="resumo-placar"></p>
+      <table><caption>Números da partida</caption><tbody id="numeros"></tbody></table>
+      <button id="seguir" class="vai"></button><button id="resumo-sair" class="linha">Voltar ao início</button>
+    </section>
+
+    <section id="comandos" class="folha painel" aria-labelledby="comandos-titulo" hidden>
+      <h2 id="comandos-titulo">Comandos</h2>
+      <table id="tabela-comandos"><thead><tr><th scope="col">Teclado</th><th scope="col">Controle</th><th scope="col">Com a bola</th><th scope="col">Sem a bola</th></tr></thead><tbody></tbody></table>
+      <button id="fechar-comandos" class="vai">Voltar</button>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
