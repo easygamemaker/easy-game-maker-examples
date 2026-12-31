@@ -1,0 +1,17 @@
+/** Os 19 corpos lado a lado, de perto. node tools/provas/elenco.mjs <saida.jpg> [rosto|corpo|costas] [disfarce] */
+import { chromium } from 'playwright'; import sharp from 'sharp';
+const [, , saida, vista = 'corpo', disfarce = '0'] = process.argv, NOMES = 'dario gael kofi moussa amadou ito minho erik rory jonas luca nico karim omid diego wayra tavinho viktor juiz'.split(' '), D = [[1, null], [0.86, '#2b1a10'], [1.1, '#0c0a0a'], [0.93, '#5a3a1e'], [1.04, '#8a6a3a']][+disfarce];
+setTimeout(() => { console.log('tempo esgotado'); process.exit(1); }, 80_000).unref(); const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--force_low_power_gpu', '--mute-audio'] }), fotos = [];
+try {
+  const p = await nav.newPage({ viewport: { width: 1500, height: 560 } }); p.on('pageerror', (e) => console.log('ERRO', String(e.stack).slice(0, 400))); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600)));
+  await p.goto('http://127.0.0.1:5270/?robo&semente=5'); await p.waitForFunction(() => window.pronto, null, { timeout: 45_000 }); await p.addStyleTag({ content: '#jogo{display:none!important}' });
+  await p.evaluate(async ({ NOMES, D }) => { const { elenco, game } = window.jogo; game.engine.stop(); await elenco.trazer([...NOMES, 'dario', 'dario', 'dario', 'dario']); const cores = ['#c4161c', '#1f4fa8', '#0c6b3f', '#f3f3ee']; elenco.uniformizar(Array.from({ length: 23 }, (_, i) => ({ camisa: cores[i % 4], detalhe: i % 4 === 3 ? '#17171a' : '#ffffff', calcao: '#17171a', meiao: cores[i % 4], num: i + 1, tom: D[0], cabelo: D[1] }))); }, { NOMES, D });
+  const fila = vista === 'corpo' ? 10 : 5; for (let parte = 0; parte < 20 / fila; parte++) {
+    await p.evaluate(({ parte, vista, fila }) => { const { m, camera, game, elenco } = window.jogo, n = Math.min(fila, 19 - parte * fila), passar = elenco.velho ??= elenco.passar.bind(elenco), rumo = vista === 'costas' ? Math.PI : 0; elenco.passar = (i, s, ...r) => passar(i, { ...s, marcando: false, goleiro: false }, ...r); m.fase = 'jogo'; m.dono = m.naMao = null; for (let i = 0; i < 23; i++) { const a = i < 22 ? m.atletas[i] : m.arbitro, k = i - parte * fila, dentro = k >= 0 && k < n; Object.assign(a, { x: dentro ? (k - (n - 1) / 2) * (fila > 5 ? 1.02 : 0.75) : 40, z: dentro ? 0 : 30, vx: 0, vz: 0, rumo, gesto: null }); } Object.assign(m.bola, { x: 0, z: 25, y: 0.11, vx: 0, vy: 0, vz: 0 });
+      camera.passar = () => { const c = game.camera; if (vista !== 'corpo') { c.position.set(0, 1.75, 6); c.fov = 13; c.lookAt(0, 1.45, 0); } else { c.position.set(0, 1.35, 8); c.fov = 21; c.lookAt(0, 0.96, 0); } c.updateProjectionMatrix(); }; }, { parte, vista, fila });
+    // O jogo mexe nos atletas a cada passo: as posições voltam antes de cada quadro.
+    await p.evaluate(() => { const { m, game } = window.jogo, s = [...m.atletas, m.arbitro].map((a) => [a.x, a.z, a.rumo]); for (let i = 0; i < 12; i++) { [...m.atletas, m.arbitro].forEach((a, k) => Object.assign(a, { x: s[k][0], z: s[k][1], rumo: s[k][2], vx: 0, vz: 0, gesto: null })); game.engine.step(1 / 60); } });
+    fotos.push(await p.screenshot({ type: 'jpeg', quality: 93 }));
+  }
+} finally { await nav.close(); }
+await sharp({ create: { width: 1500, height: 560 * fotos.length, channels: 3, background: '#222' } }).composite(fotos.map((input, i) => ({ input, left: 0, top: i * 560 }))).jpeg({ quality: 92 }).toFile(saida);

@@ -1,0 +1,14 @@
+/** Vistas fixas do estádio e da rede. node tools/provas/vistas.mjs <saida.jpg> <nome> ... */
+import { chromium } from 'playwright'; import sharp from 'sharp';
+const [, , saida, ...quais] = process.argv, V = { canto: [30, 17, 20, 52, 0, -12, 38], gol: [40, 6.5, 14, 54, 0.8, -1, 40], fundo: [44, 9, 9, 56, 1, -2, 38], torcida: [0, 6, -10, 4, 5, -52, 34], alto: [-20, 22, 50, 14, 0, -14, 46], dentro: [20, 2, 6, 62, 6, -20, 60], rosto: [0, 1.55, 2.1, 0, 1.15, 0, 42], costas: [0.5, 1.6, -2.6, 0, 1.0, 0, 42], luvas: [0, 1.55, 2.3, 0, 1.1, 0, 44], video: [22, 15, 26, 47, 0, 2, 38] };
+setTimeout(() => { console.log('tempo esgotado'); process.exit(1); }, 80_000).unref(); const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--force_low_power_gpu', '--mute-audio'] }), fotos = [];
+try {
+  const p = await nav.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', (e) => console.log('ERRO', String(e.stack).slice(0, 400))); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 900)));
+  await p.goto('http://127.0.0.1:5270/?robo&semente=5'); await p.waitForFunction(() => window.pronto); await p.addStyleTag({ content: '#jogo{display:none!important}' });
+  for (const q of quais) {
+    // "chute:z:y:v@s" manda a bola na rede e fotografa s segundos depois.
+    const [nome, t = '0'] = q.split('@'), chute = nome.startsWith('chute:'), v = V[chute ? 'fundo' : nome];
+    await p.evaluate(({ v, chute, nome, t }) => { const j = window.jogo, { game, camera, m } = j; game.engine.stop(); camera.passar = () => { const c = game.camera; c.position.set(...v.slice(0, 3)); c.fov = v[6]; c.updateProjectionMatrix(); c.lookAt(...v.slice(3, 6)); }; if (/^(rosto|costas|luvas)$/.test(nome)) { m.fase = 'jogo'; m.dono = null; const g = nome === 'luvas' ? 0 : 9; m.atletas.forEach((a, i) => { const k = [g, 10, 20].indexOf(i); a.x = k < 0 ? 40 : [0, 0.9, -0.9][k]; a.z = k < 0 ? 30 : 0; a.rumo = 0; a.vx = a.vz = 0; }); } if (chute) { const [, z, y, vel] = nome.split(':').map(Number); m.fase = 'gol'; m.faseT = 1; m.dono = m.naMao = null; m.autor = 9; for (const a of m.atletas) { if (Math.abs(a.x) > 40 && a.x > 0) a.x = 36; } Object.assign(m.bola, { x: 50, y: +y, z: +z, vx: +vel, vy: 1, vz: +z * 1.2, giro: 0 }); j.bola.cortar(); } for (let i = 0; i < Math.max(1, t * 60); i++) game.engine.step(1 / 60); }, { v, chute, nome, t: +t });
+    fotos.push(await p.screenshot({ type: 'jpeg', quality: 92 })); }
+} finally { await nav.close(); }
+const col = Math.min(2, fotos.length), w = 960, h = 540; await sharp({ create: { width: col * w, height: Math.ceil(fotos.length / col) * h, channels: 3, background: '#222' } }).composite(await Promise.all(fotos.map(async (f, i) => ({ input: await sharp(f).resize(w, h).toBuffer(), left: (i % col) * w, top: Math.floor(i / col) * h })))).jpeg({ quality: 90 }).toFile(saida);

@@ -1,0 +1,41 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+:root { --cal: #f3f1e4; --mata: #0d1f18; --grama: #2f7a35; --sol: #ffd23f; --brasa: #d8372b; --titulo: 'Anton', Impact, sans-serif; --texto: 'Barlow Condensed', 'Arial Narrow', sans-serif; --sai: cubic-bezier(.16, 1, .3, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--mata); color: var(--cal); font: 500 1.1rem/1.3 var(--texto); touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; }
+#tela { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+button:focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; }
+.folha { position: absolute; inset: 0; pointer-events: auto; overflow: auto; padding: max(1.4rem, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(1.4rem, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left)); }
+#abertura { position: absolute; inset: 0; background: #0a1410; pointer-events: auto; overflow: hidden; } #filme { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+#abertura > div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: clamp(1rem, 4vh, 2.2rem); padding: max(1.4rem, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(7vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left)); background: linear-gradient(75deg, rgb(7 20 14 / .88), rgb(7 20 14 / .3) 42%, transparent 62%); }
+#abertura h1 { align-self: flex-start; font-size: clamp(2.8rem, min(8.6vw, 18vh), 9rem); } #abertura h1 span { display: block; } #entrar { font-size: clamp(1.4rem, 5vh, 2.1rem); }
+@media (orientation: portrait) { #abertura > div { background: linear-gradient(0deg, rgb(7 20 14 / .92), rgb(7 20 14 / .2) 46%, transparent 62%); } #abertura h1 { font-size: min(19vw, 9rem); } }
+#inicio { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto auto; gap: 1rem 1.2rem; align-items: end; background: linear-gradient(180deg, rgb(13 31 24 / .5), rgb(13 31 24 / .1) 35%, rgb(13 31 24 / .92) 78%); }
+h1 { grid-column: 1 / -1; align-self: start; font: 400 clamp(2.6rem, min(8.4vw, 15vh), 7.4rem)/.9 var(--titulo); text-transform: uppercase; }
+h1 span { color: var(--sol); }
+h2 { font: 400 1.7rem/1 var(--titulo); text-transform: uppercase; }
+#confronto { grid-column: 1 / -1; align-self: center; display: flex; justify-content: center; align-items: center; gap: clamp(1rem, 5vw, 5rem); }
+#confronto > b { font: 400 3rem/1 var(--titulo); color: var(--sol); }
+.clube { display: grid; grid-template-columns: 3rem clamp(7rem, 24vh, 13rem) 3rem; align-items: center; text-align: center; }
+.clube h2, .clube p { grid-column: 1 / -1; } .clube h2 { font-size: clamp(1.3rem, 4vh, 2.1rem); margin-top: .3rem; text-shadow: 0 2px 10px #000a; } .clube p { opacity: .8; }
+.camisa svg { width: 100%; display: block; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .45)); transition: transform .35s var(--sai); } .clube:hover .camisa svg { transform: translateY(-6px) rotate(-2deg); }
+.seta { font: 400 3.4rem/1 var(--titulo); height: 4rem; transition: color .15s, transform .15s; } .seta:hover { color: var(--sol); transform: scale(1.15); }
+#ajustes { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; }
+fieldset { border: 0; padding: 0; } legend { padding: 0; font-size: 1rem; opacity: .8; }
+fieldset button { padding: .3rem .1rem; margin-right: .95rem; font-weight: 700; font-size: 1.15rem; border-bottom: 3px solid transparent; opacity: .65; transition: opacity .15s; } fieldset button:hover { opacity: 1; } fieldset button[aria-checked='true'] { opacity: 1; border-color: var(--sol); }
+.vai { background: var(--sol); color: var(--mata); font: 400 1.6rem/1 var(--titulo); text-transform: uppercase; padding: .85rem 2rem; transition: transform .2s var(--sai), background .2s; } .vai:hover { transform: translateY(-3px); background: #ffe07a; } .vai:active { transform: none; } .vai:disabled { background: #6f7a68; cursor: wait; transform: none; }
+.linha { padding: .6rem .4rem; font-weight: 700; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; text-decoration-color: var(--sol); }
+[role='switch'][aria-checked='false']::after { content: ' desligado'; } [role='switch'][aria-checked='true']::after { content: ' ligado'; }
+.painel { display: grid; align-content: safe center; justify-items: center; gap: .8rem; background: rgb(13 31 24 / .86); } .painel h2 { font-size: clamp(2.2rem, 9vh, 4.4rem); }
+#resumo-placar { font: 400 clamp(1.8rem, 7vh, 3.4rem)/1 var(--titulo); color: var(--sol); text-align: center; }
+table { border-collapse: collapse; font-size: 1.15rem; } caption { position: absolute; clip-path: inset(50%); } td, th { padding: .22rem .9rem; text-align: left; } tr + tr td { border-top: 1px solid rgb(243 241 228 / .16); }
+#numeros td { font-variant-numeric: tabular-nums; } #numeros td:first-child { text-align: right; font-weight: 700; } #numeros td:nth-child(2) { text-align: center; opacity: .85; min-width: 11rem; } #numeros td:last-child { font-weight: 700; }
+#tabela-comandos th { color: var(--sol); } #tabela-comandos td:first-child, #tabela-comandos td:nth-child(2) { font-weight: 700; }
+#falha { grid-column: 1 / -1; background: var(--brasa); padding: .5rem .9rem; }
+@media (max-height: 560px) { body { font-size: .95rem; } h1 { font-size: 2.3rem; } .vai { font-size: 1.25rem; padding: .6rem 1.3rem; } #inicio { gap: .4rem .9rem; } fieldset button { font-size: 1rem; margin-right: .7rem; } table { font-size: .95rem; } td, th { padding: 0 .6rem; line-height: 1.35; } .painel { gap: .3rem; } .painel h2 { font-size: 1.7rem; line-height: 1.1; } #resumo-placar { font-size: 1.25rem; } }
+@media (max-width: 720px) { #inicio { grid-template-columns: 1fr auto; } #ajustes { grid-column: 1 / -1; } .clube { grid-template-columns: 2.2rem 26vw 2.2rem; } #confronto { gap: .2rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

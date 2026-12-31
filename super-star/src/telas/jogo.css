@@ -1,0 +1,22 @@
+#jogo { position: absolute; inset: 0; text-shadow: 0 1px 4px rgb(0 0 0 / .55); }
+#placar { position: absolute; top: max(1rem, env(safe-area-inset-top)); left: max(1.2rem, env(safe-area-inset-left)); display: flex; align-items: stretch; background: var(--mata); text-shadow: none; font: 400 1.35rem/1 var(--titulo); }
+#placar > * { padding: .45rem .65rem; display: grid; place-items: center; } #placar b { font-weight: 400; background: var(--cal); color: var(--mata); min-width: 2.1rem; } #placar b + b { border-left: 2px solid var(--mata); }
+#placar .sigla { border-bottom: 5px solid var(--cor, #fff); padding-bottom: .25rem; } #relogio { color: var(--sol); min-width: 4.6rem; font-variant-numeric: tabular-nums; }
+#aviso { position: absolute; top: 20%; left: 0; right: 0; text-align: center; font: 400 clamp(2.4rem, 9vw, 6.6rem)/1 var(--titulo); text-transform: uppercase; opacity: 0; transform: translateY(.25em); transition: opacity .16s, transform .3s var(--sai); }
+#aviso.vale { opacity: 1; transform: none; } #aviso.calmo { font-size: clamp(1.5rem, 4vw, 2.9rem); } #aviso.festa { color: var(--sol); }
+#atleta { position: absolute; left: max(1.2rem, env(safe-area-inset-left)); bottom: max(1.1rem, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; align-items: center; min-width: 11rem; }
+#numero { grid-row: 1 / 3; font: 400 2.6rem/1 var(--titulo); color: var(--sol); min-width: 2.6rem; text-align: right; } #nome { font-size: 1.35rem; line-height: 1.1; }
+#folego { display: block; height: 7px; background: rgb(13 31 24 / .7); } #folego u { display: block; height: 100%; background: var(--sol); transform-origin: 0 50%; }
+#forca { position: absolute; left: 0; top: 0; width: 86px; height: 11px; background: rgb(13 31 24 / .85); border: 2px solid var(--cal); will-change: transform; } #forca i { display: block; height: 100%; background: linear-gradient(90deg, #58c26a, var(--sol) 62%, var(--brasa)) 0 0 / 82px 100% no-repeat; transform-origin: 0 50%; }
+#radar { position: absolute; inset: auto max(1.2rem, env(safe-area-inset-right)) max(1.1rem, env(safe-area-inset-bottom)) auto; width: 198px; height: 130px; opacity: .86; } .toque.cobrando #radar { visibility: hidden; } .toque #radar { right: 50%; transform: translateX(50%); }
+#radar canvas { position: static; display: block; width: 100%; height: 100%; }
+#dica { position: absolute; bottom: 2rem; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 1.25rem; }
+#cantos { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1.2rem, env(safe-area-inset-right)); display: flex; gap: .5rem; } #cantos button { background: rgb(13 31 24 / .7); padding: .45rem .9rem; font-weight: 700; text-shadow: none; transition: background .15s; } #cantos button:hover { background: var(--mata); }
+#toques { position: absolute; right: max(.8rem, env(safe-area-inset-right)); bottom: max(.8rem, env(safe-area-inset-bottom)); width: 270px; height: 230px; }
+#toques button { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: rgb(13 31 24 / .6); border: 2px solid rgb(243 241 228 / .75); font-weight: 700; font-size: .95rem; line-height: 1; touch-action: none; } #toques button.on { background: var(--sol); color: var(--mata); text-shadow: none; }
+#toques .a { right: 78px; bottom: 0; } #toques .b { right: 0; bottom: 62px; width: 84px; height: 84px; } #toques .x { right: 156px; bottom: 58px; } #toques .y { right: 80px; bottom: 122px; } #toques .corre { right: 176px; bottom: 146px; width: 66px; height: 66px; } #toques .u { right: 4px; bottom: 164px; width: 62px; height: 62px; }
+@media (max-width: 900px), (max-height: 520px) { #radar { width: 144px; height: 95px; } .toque #dica { bottom: 7.4rem; } .toque.cobrando #dica { top: 4.2rem; bottom: auto; } #aviso { top: 15%; } #placar { font-size: 1.05rem; } }
+@media (prefers-reduced-motion: reduce) { #aviso { transition: none; } }
+@media (max-width: 520px) { #jogar { position: sticky; bottom: .8rem; } #cantos { top: calc(max(1rem, env(safe-area-inset-top)) + 3rem); } .toque.cobrando #dica { top: 7.4rem; padding: 0 1rem; } }
+#replay { position: absolute; top: max(1rem, env(safe-area-inset-top)); left: max(1.2rem, env(safe-area-inset-left)); font: 400 2rem/1 var(--titulo); text-transform: uppercase; color: var(--sol); display: grid; gap: .3rem; } #replay small { font: 500 1.05rem/1 var(--texto); text-transform: none; color: var(--cal); }
+.repetindo :is(#placar, #atleta, #radar, #dica, #aviso, #forca, #camera) { visibility: hidden; }
